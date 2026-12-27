@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Dominus</title>
+  <link rel="icon" type="image/png" href="build/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="ui-ma-dist/ma-bundle.css">
+</head>
+<body>
+  <!-- Lớp ảnh nền: nằm SAU mọi widget (position fixed, z-index 0, pointer-events none).
+       Đặt ở đây (con đầu của <body>) để nó không bị cắt theo khung chat và không bao giờ
+       đè lên toolbar/footer/hộp thoại. ui-theme.js bật/tắt lớp này. -->
+  <div id="chatBg" class="chat-bg" hidden></div>
+
+  <!-- Hàng 1: Logo + Bộ chuyển không gian [Chat | Multi-Agent] + Dải tab riêng biệt kèm nút [+ | ▾] ôm sát tab cuối. -->
+  <div class="titlebar">
+    <div class="logo" title="Dominus"><img src="build/icon.png" alt="Dominus" draggable="false"></div>
+
+    <div id="wsModeSwitch" class="ws-switch" role="tablist" aria-label="Chuyển không gian làm việc">
+      <button id="wsModeChat" class="ws-mode on" type="button" data-ws="ask" title="Hỏi đáp với nội dung bạn cung cấp">
+        <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Hỏi đáp</span>
+        <span id="wsChatCount" class="ws-cnt" hidden>1</span>
+      </button>
+      <button id="wsModeWork" class="ws-mode" type="button" data-ws="workspace" title="Làm việc trực tiếp với tệp và mã nguồn">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 19V5a1 1 0 0 1 1-1h6l3 3h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M3 10h18"/></svg>
+        <span>Workspace</span><span id="wsWorkCount" class="ws-cnt" hidden></span>
+      </button>
+      <button id="wsModeMa" class="ws-mode" type="button" data-ws="ma" title="Không gian Đội hình Multi-Agent (Ctrl+Shift+N)">
+        <span id="wsMaLiveDot" class="ws-live-dot" hidden></span>
+        <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><path d="m8.1 10.9 7.8-3.8"/><path d="m8.1 13.1 7.8 3.8"/></svg>
+        <span>Multi-Agent</span>
+        <span id="wsMaCount" class="ws-cnt" hidden>0</span>
+      </button>
+    </div>
+
+    <span class="tb-vdiv" aria-hidden="true"></span>
+
+    <div class="tabs-rail">
+      <div id="tabs" class="tabs"></div>
+      <div class="tab-add-group">
+        <button id="newTab" class="tab-new" type="button" title="Phiên Chat mới (Ctrl+T)">
+          <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
+        <button id="newTabMore" class="tab-new-more" type="button" title="Tuỳ chọn mở tab mới (chọn thư mục, phiên gần đây, đội hình MA…)" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="newMaTab" type="button" hidden aria-hidden="true">+ MA</button>
+  </div>
+
+  <!-- Hàng 2: folder của tab · trạng thái · model · các nút hành động (dùng SVG sắc nét). -->
+  <div class="toolbar">
+    <button id="crumb" class="crumb" type="button" title="Chọn folder cho tab này">
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      </span>
+      <span id="folder" class="path">Đang tải…</span>
+      <span class="car" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </button>
+    <button id="state" class="state ready" type="button" tabindex="-1">Sẵn sàng</button>
+    <span id="morphSep" class="tb-vdiv morph-sep" aria-hidden="true"></span>
+    <button id="morphPill" class="morph-pill" type="button" title="Tự biến hình giao diện theo ngữ cảnh — bấm để bật/tắt hoặc mở AI UI Studio">
+      <span class="mp-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="16" x="3" y="4" rx="2.5"/><path d="M9.5 4v16"/></svg>
+      </span>
+      <span id="morphLabel" class="mp-txt">Tập trung</span>
+    </button>
+    <div class="spacer"></div>
+    <button id="thinkChip" class="chip think" type="button" title="Mức suy luận của model hiện tại (Ctrl+Shift+T)" hidden>
+      <span class="zap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="3.5" y="13" width="3.5" height="7.5" rx="1.2" opacity="0.55"/><rect x="10.25" y="8.5" width="3.5" height="12" rx="1.2" opacity="0.8"/><rect x="17" y="4" width="3.5" height="16.5" rx="1.2"/></svg>
+      </span>
+      <span id="thinkLabel">Effort</span>
+      <span class="car" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </button>
+    <button id="modelChip" class="chip" type="button" title="Chọn model thực thi (Ctrl+Shift+M)">
+      <span class="zap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2.5"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 2v3"/><path d="M15 2v3"/><path d="M9 19v3"/><path d="M15 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/></svg>
+      </span>
+      <span id="modelName">đang đọc…</span>
+      <span class="car" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </button>
+    <button id="keyMode" class="tb" type="button" title="Gửi phím trực tiếp vào terminal (Ctrl+K)" hidden>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg>
+    </button>
+    <div class="tb-group" role="group" aria-label="Công cụ phiên làm việc">
+      <button id="showHistory" class="tb tb-pill" type="button" title="Lịch sử trò chuyện đã lưu (Ctrl+B)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span class="tb-txt">Lịch sử</span>
+      </button>
+      <button id="jailbreak" class="tb tb-pill" type="button" title="Tuỳ biến Phong cách trả lời &amp; Jailbreak Studio">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span class="tb-txt">Phong cách</span>
+      </button>
+      <button id="showTerm" class="tb tb-pill" type="button" title="Xem Nhật ký thực thi &amp; lệnh hệ thống (Ctrl+`)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+        <span class="tb-txt">Nhật ký</span>
+      </button>
+      <button id="showGraph" class="tb tb-pill tb-graph" type="button" title="Đồ thị tri thức — Quét &amp; trực quan hoá kiến trúc mã nguồn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8"/><path d="m8.2 13.1 7.6 3.8"/></svg>
+        <span class="tb-txt">Đồ thị</span>
+      </button>
+    </div>
+    <div id="maToolbarQuick" class="ma-tb-quick" hidden>
+      <button id="maTopSessions" class="tb tb-pill ma-top-btn" type="button" title="Lịch sử phiên làm việc (Ctrl+B)">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span class="tb-txt">Lịch sử</span>
+      </button>
+      <button id="maTopConfig" class="tb tb-pill ma-top-btn" type="button" title="Cấu hình đội hình Agent &amp; Model (Alt+C)" style="display:none">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="tb-txt">Cấu hình</span>
+      </button>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button id="restart" class="tb tb-util" type="button" title="Khởi động lại tab hiện tại (Ctrl+R)">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+    <button id="themeToggle" class="tb tb-util" type="button" title="Chuyển chế độ Sáng / Tối">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+        <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+      </svg>
+    </button>
+    <button id="appMenu" class="tb tb-util" type="button" title="Menu &amp; Cài đặt Dominus">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
+    </button>
+  </div>
+
+<main class="body">
+    <div id="bodyMain" class="body-main">
+      <!-- Dải ngữ cảnh tự biến hình (Auto-Morphing Context Ribbon): tự nổi mượt khi AI dùng công cụ/sửa file, tự thu gọn khi đọc thuần -->
+      <div id="morphStrip" class="morph-strip" hidden>
+        <div class="ms-l">
+          <span class="ms-dot" aria-hidden="true"></span>
+          <span id="msTitle" class="ms-title">Chế độ Sửa mã</span>
+          <span id="msSummary" class="ms-sub"></span>
+        </div>
+        <div id="msChips" class="ms-chips"></div>
+        <div class="ms-r">
+          <button id="msOpenStudio" class="ms-btn" type="button" title="Mở AI Studio Biến đổi Giao diện">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>AI Giao diện</span>
+          </button>
+          <button id="msDismiss" class="ms-x" type="button" title="Thu gọn dải ngữ cảnh">×</button>
+        </div>
+      </div>
+      <div id="chat" class="chat"></div>
+      <!-- Gateway tự đổi sang model tốn credit: tab bị TẠM DỪNG và banner này hiện
+           ngay trên khung soạn tin, kèm nút xác nhận tiếp tục (model-guard.js). -->
+      <div id="swapBanner" class="swap-banner" hidden>
+        <div class="swap-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="swap-body">
+          <div class="swap-title">Dominus phát hiện gateway tự đổi model — tab đang tạm dừng</div>
+          <div id="swapText" class="swap-text"></div>
+        </div>
+        <button id="swapResume" class="swap-btn" type="button">Tiếp tục</button>
+      </div>
+      <div id="boot" class="boot" hidden>
+        <div class="boot-row"><span class="spin"></span><span id="bootText">Đang khởi động Dominus…</span></div>
+        <div class="boot-lines"><i></i><i></i><i></i></div>
+      </div>
+
+      <!-- ------------------------------------------------ tab Multi-agent
+           Chỉ hiện khi tab đang xem có kind='multiagent' (ui-multiagent.js + React Workspace). -->
+      <section id="maPanel" class="ma" hidden>
+        <!-- Giao diện Multi-Agent Workspace 3 cột (React + Motion + React Flow + Zustand) -->
+        <div id="maReactRoot"></div>
+
+        <!-- Đồ thị tri thức dùng chung cho mọi agent trong tab MA (hiển thị khi chọn chế độ [ Đồ thị ]) -->
+        <div id="maGraphWrap" class="ma-mind ma-graph" hidden>
+          <div id="maGraphSplit" class="ma-hsplit" title="Kéo để đổi chiều cao"></div>
+          <div class="graph-bar">
+            <div class="graph-bar-l">
+              <span class="graph-bar-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8"/><path d="m8.2 13.1 7.6 3.8"/></svg>
+              </span>
+              <span class="graph-title">Đồ thị tri thức</span>
+              <span class="graph-shared-tag">Dùng chung toàn tab MA</span>
+            </div>
+            <div class="graph-bar-r">
+              <span class="graph-layout">
+                <button id="maGraphLayoutBtn" class="g-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Chọn kiểu xếp đồ thị">Vòng cụm ▾</button>
+                <div id="maGraphLayoutMenu" class="graph-layout-menu" role="menu" hidden></div>
+              </span>
+              <button id="maGraphFit" class="g-btn" type="button" title="Về khung nhìn ban đầu">Vừa khung</button>
+              <button id="maGraphBuild" class="g-btn primary" type="button" title="Quét code của thư mục tab này">Dựng đồ thị</button>
+            </div>
+          </div>
+          <div id="maGraphHost" class="ma-mind-body graph-host"></div>
+          <div id="maGraphMeta" class="graph-note"></div>
+        </div>
+
+        <!-- Khung DOM ẩn tương thích ngược cho các hook cũ trong ui-multiagent.js / ui-mindmap.js -->
+        <div hidden aria-hidden="true">
+          <div class="ma-head">
+            <div class="ma-head-l"><b>Multi-agent</b><span id="maSub" class="ma-sub">chưa chạy</span></div>
+            <div class="ma-head-r">
+              <button id="maCfgBtn" type="button">⚙ Cấu hình</button>
+              <button id="maMindBtn" type="button">MindMap</button>
+              <button id="maGraphBtn" type="button">Đồ thị</button>
+              <button id="maRunBtn" class="primary" type="button">▶ Chạy</button>
+              <button id="maStopBtn" class="danger" type="button" hidden>■ Dừng</button>
+            </div>
+          </div>
+          <div id="maBanner" class="ma-banner" hidden></div>
+          <div id="maAgents" class="ma-agents"></div>
+          <div id="maStream" class="ma-stream">
+            <div class="ma-h">
+              <span>Leader stream</span>
+              <span class="ma-mini-tabs" id="maStreamTabs">
+                <button type="button" data-sk="plan">Kế hoạch</button>
+                <button type="button" data-sk="decision">Quyết định</button>
+                <button type="button" data-sk="final">Kết luận</button>
+              </span>
+            </div>
+            <div id="maStreamBody" class="ma-stream-body"></div>
+          </div>
+          <div class="ma-goal">
+            <textarea id="maGoal" rows="2"></textarea>
+          </div>
+          <div id="maBody" class="ma-body">
+            <div class="ma-col-tasks"><div id="maTasks" class="ma-tasklist"></div></div>
+            <div id="maBodySplit" class="ma-vsplit"></div>
+            <div class="ma-col-log">
+              <button id="maFilterBtn" class="ma-mini" type="button">Lọc</button>
+              <div id="maTimeline" class="ma-timeline"></div>
+            </div>
+          </div>
+          <div id="maMindWrap" class="ma-mind" hidden>
+            <div id="maMindSplit" class="ma-hsplit"></div>
+            <button id="maMindFlow" class="ma-mini" type="button">Chữ chạy</button>
+            <button id="maMindReset" class="ma-mini" type="button">Xếp lại</button>
+            <div id="maMind" class="ma-mind-body"></div>
+          </div>
+          <div id="maFinal" class="ma-final" hidden></div>
+        </div>
+      </section>
+
+      <!-- Lớp kéo-thả tệp & hình ảnh kiểu Cursor -->
+      <div id="dropOverlay" class="drop-overlay" hidden>
+        <div class="drop-box">
+          <div class="drop-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          </div>
+          <div class="drop-title">Thả tệp mã nguồn hoặc hình ảnh vào đây</div>
+          <div class="drop-sub">Hỗ trợ ảnh Vision (PNG, JPG, WEBP) và mọi file code / tài liệu</div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div id="chatDelivery" class="chat-delivery" role="status" hidden></div>
+
+        <!-- Popup chọn nhanh @File trong thư mục dự án (Cursor @Context) -->
+        <div id="mentionPop" class="mention-pop" hidden>
+          <div class="mention-head">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="mentionSearch" type="text" placeholder="Tìm tệp trong dự án hiện tại… (↑↓ chọn · Enter đính kèm)" autocomplete="off" spellcheck="false">
+          </div>
+          <div id="mentionList" class="mention-list"></div>
+        </div>
+
+        <div id="composerCard" class="composer-card">
+          <!-- Khay chip tệp & thumbnail ảnh đính kèm -->
+          <div id="attachTray" class="attach-tray" hidden></div>
+
+          <div class="composer-row">
+            <textarea id="input" rows="1" placeholder="Hỏi bất kỳ điều gì, gõ @ để chọn tệp dự án, hoặc dán ảnh chụp màn hình (Ctrl+V)…"></textarea>
+          </div>
+
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <button id="btnAttachFile" class="c-tool" type="button" title="Đính kèm tệp mã nguồn hoặc tài liệu từ máy">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                <span>Tệp</span>
+              </button>
+              <button id="btnAttachImg" class="c-tool" type="button" title="Đính kèm hình ảnh / ảnh chụp giao diện (hoặc nhấn Ctrl+V)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>Ảnh</span>
+              </button>
+              <button id="btnMentionFile" class="c-tool" type="button" title="Chọn nhanh tệp trong thư mục dự án hiện tại (@)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+                <span>Ngữ cảnh</span>
+              </button>
+            </div>
+
+            <div class="composer-actions">
+              <span class="c-hint">Enter gửi · Shift+Enter xuống dòng</span>
+              <!-- Nút Dừng phím kính Obsidian-Jewel đồng bộ 100% giữa Chat đơn & Multi-Agent -->
+              <button id="stopTurn" class="stop-turn" type="button" title="Dừng phản hồi đang chạy (Esc)" aria-label="Dừng phản hồi" hidden>
+                <span class="fp-stop-key" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3.4"/></svg>
+                </span>
+                <span class="fp-stop-lbl">Dừng</span>
+              </button>
+              <button id="sendBtn" class="send-btn" type="button" title="Gửi tin nhắn (Enter)" aria-label="Gửi tin nhắn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="ask-hint">Cần làm việc với tệp dự án? <button type="button" id="askToWork">Mở Workspace ↗</button></div>
+      </div>
+    </div><!-- /bodyMain -->
+
+    <div id="termSplit" class="term-split" hidden title="Kéo để đổi độ rộng terminal"></div>
+
+    <section id="termPanel" class="term-panel" hidden>
+      <div class="term-bar">
+        <span class="term-head-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+        </span>
+        <button id="termPopout" type="button" title="Mở cửa sổ riêng bên trái">← Nhật ký</button>
+        <span id="termNote" class="term-note">chỉ đọc · gõ lệnh ở khung nhập bên dưới</span>
+        <button id="termCloseBtn" class="term-close-btn" type="button" title="Đóng khung Nhật ký (Ctrl+`)">×</button>
+      </div>
+      <!-- Tab Multi-agent: dải tab agent (Leader / Worker / Tester / Run log) — chỉ đọc. -->
+      <div id="maTermBar" class="term-bar ma-term-bar" hidden></div>
+      <pre id="termScreen" class="term-screen"></pre>
+    </section>
+
+    <div id="graphSplit" class="graph-split" hidden title="Kéo để đổi độ rộng panel đồ thị"></div>
+
+    <section id="graphPanel" class="graph-panel" hidden>
+      <div class="graph-bar">
+        <div class="graph-bar-l">
+          <span class="graph-bar-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8"/><path d="m8.2 13.1 7.6 3.8"/></svg>
+          </span>
+          <span class="graph-title">Đồ thị tri thức</span>
+        </div>
+        <div class="graph-bar-r">
+          <span class="graph-layout">
+            <button id="graphLayoutBtn" class="g-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Chọn kiểu xếp đồ thị">Vòng cụm ▾</button>
+            <div id="graphLayoutMenu" class="graph-layout-menu" role="menu" hidden></div>
+          </span>
+          <button id="graphFit" class="g-btn" type="button" title="Đưa về khung nhìn ban đầu">Vừa</button>
+          <button id="graphBuild" class="g-btn primary" type="button" title="Quét code của thư mục này bằng graphify">Dựng đồ thị</button>
+          <button id="graphClose" class="g-btn g-close" type="button" title="Đóng khung Đồ thị">×</button>
+        </div>
+      </div>
+      <div id="graphHost" class="graph-host"></div>
+      <div id="graphNote" class="graph-note"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="dot"></span>
+    <span id="status">Đang khởi động Dominus…</span>
+    <span id="tabInfo" class="tab-info"></span>
+    <span id="wallet" class="hint">
+      <span id="credits"></span>
+      <span id="provTokens"></span>
+      <button id="walletMode" class="wallet-mode" type="button" title="Tách / gộp số dư theo baseUrl">tách</button>
+      <button id="walletRefresh" class="wallet-refresh" type="button" title="Cập nhật số dư ngay">↻</button>
+      <button id="proxyCancel" class="wallet-refresh" type="button" title="Bỏ chờ hàng đợi: huỷ chờ và trả kết quả ngay cho Dominus" hidden>⏹</button>
+    </span>
+  </footer>
+
+  <!-- ------------------------------------------------ popup: model -->
+  <div id="modelPop" class="pop" hidden>
+    <div class="pop-head pop-search-wrap">
+      <svg class="pop-search-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="modelSearch" class="pop-search" placeholder="Tìm nhanh model hoặc provider…">
+    </div>
+    <div id="modelList" class="pop-list"></div>
+    <button id="modelProviders" class="pop-foot" type="button">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>
+      <span>Kết nối Providers &amp; API keys…</span>
+    </button>
+  </div>
+
+  <!-- ------------------------------------------------ popup: mức suy nghĩ -->
+  <div id="thinkPop" class="pop pop-sm" hidden>
+    <div class="pop-head"><span id="thinkHead" class="think-head">Mức suy nghĩ</span></div>
+    <div id="thinkList" class="pop-list"></div>
+    <div id="thinkNote" class="think-note"></div>
+    <button id="thinkDefault" class="pop-foot" type="button">Đặt làm mặc định khi mở app</button>
+  </div>
+
+  <!-- ------------------------------------------------ popup: liên kết Workspace / chọn folder chuẩn Codex -->
+  <div id="folderPop" class="pop ws-pop" hidden>
+    <div id="folderActiveCard" class="ws-active-card"></div>
+    <div class="ws-sec-label">Chuyển nhanh Workspace gần đây</div>
+    <div id="folderList" class="pop-list ws-list"></div>
+    <div class="ws-pop-foot">
+      <button id="folderPick" class="ws-foot-primary" type="button">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        <span>Chọn &amp; liên kết folder khác…</span>
+      </button>
+      <button id="folderNewTabHere" class="ws-foot-sub" type="button" title="Mở thêm một tab mới dùng chung thư mục này">
+        <span>+ Tab mới ở đây</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------ popup: menu app -->
+  <div id="appPop" class="pop pop-sm" hidden>
+    <div id="appList" class="pop-list"></div>
+  </div>
+
+  <!-- ------------------------------------------------ popup: tạo tab mới (▾ cạnh dấu +) -->
+  <div id="newTabPop" class="pop pop-sm tab-pop" hidden>
+    <div id="newTabList" class="pop-list"></div>
+  </div>
+
+  <!-- ------------------------------------------------ popup: chuột phải trên tab -->
+  <div id="tabCtxPop" class="pop pop-sm tab-pop" hidden>
+    <div id="tabCtxList" class="pop-list"></div>
+  </div>
+
+  <!-- ------------------------------------------------ ngăn kéo Lịch sử trò chuyện (tự động lưu mọi phiên Chat & Multi-Agent) -->
+  <aside id="sessionsPanel" class="side" hidden>
+    <div class="side-head">
+      <div class="side-head-l">
+        <span class="side-head-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        </span>
+        <b id="sessionsTitle">Lịch sử trò chuyện</b>
+        <span id="sessionsCount" class="side-cnt" hidden>0</span>
+      </div>
+      <div class="side-head-r">
+        <button id="sessionsNewChat" class="side-new-btn" type="button" title="Tạo cuộc trò chuyện mới (Ctrl+T)">
+          <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <span>Mới</span>
+        </button>
+        <button id="sessionsClose" type="button" title="Đóng (Ctrl+B)">×</button>
+      </div>
+    </div>
+    <div id="sessionsScopeBar" class="side-scope">
+      <button type="button" class="side-scope-btn on" data-scope="all">Tất cả dự án</button>
+      <button type="button" class="side-scope-btn" data-scope="folder">Thư mục này</button>
+    </div>
+    <div class="side-search">
+      <svg class="side-search-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="sessionsSearch" type="text" placeholder="Tìm đoạn chat đã lưu…" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="sessionsList" class="side-list"></div>
+    <div class="side-foot">
+      <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span id="sessionsFolder" class="side-folder-path"></span>
+    </div>
+  </aside>
+
+  <!-- ------------------------------------------------ hộp thoại providers (Cursor Settings Workbench 2 cột) -->
+  <div id="providersDlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="provTitle" hidden>
+    <div class="modal-card modal-prov">
+      <div class="modal-head prov-head">
+        <div class="prov-head-l">
+          <span class="prov-head-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>
+          </span>
+          <b id="provTitle">Kết nối API</b>
+          <span class="prov-head-sub">Nhà cung cấp &amp; Model</span>
+        </div>
+        <div class="prov-head-r">
+          <span id="provAllStatus" class="prov-all-stat"></span>
+          <button id="provProbeAll" class="prov-ghost-btn" type="button" title="Kiểm tra kết nối tất cả nhà cung cấp đã lưu">
+            <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Kiểm tra tất cả</span>
+          </button>
+          <button id="provClose" class="prov-close" type="button" title="Đóng (Esc)">×</button>
+        </div>
+      </div>
+
+      <div class="prov-workbench">
+        <!-- Cột trái: Danh sách nhà cung cấp kiểu Cursor Settings Sidebar -->
+        <aside class="prov-rail">
+          <div class="prov-rail-head">
+            <span id="provSaved">Nhà cung cấp</span>
+            <span id="provCountBadge" class="prov-rail-cnt">0</span>
+          </div>
+          <div id="provList" class="prov-nav-list" aria-live="polite"></div>
+          <div class="prov-rail-act">
+            <button id="provNewBtn" class="prov-new-btn" type="button">
+              <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Thêm nhà cung cấp</span>
+            </button>
+          </div>
+          <button id="provFileBtn" class="prov-rail-file" type="button" title="Bấm để sao chép đường dẫn models.json">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <code id="modelsFile">models.json</code>
+          </button>
+        </aside>
+
+        <!-- Cột phải: Không gian cấu hình phẳng & Danh sách Model chuẩn Cursor -->
+        <section id="provForm" class="prov-editor">
+          <div class="prov-ed-top">
+            <div class="prov-ed-title-wrap">
+              <span id="provEdMode" class="prov-ed-mode">Chỉnh sửa</span>
+              <h3 id="provEdTitle" class="prov-ed-title">Nhà cung cấp mới</h3>
+            </div>
+            <div class="prov-ed-acts">
+              <button id="pfPresetFosta" class="prov-mini-btn" type="button" title="Tự điền địa chỉ và tên nhà cung cấp Fosta">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span>Mẫu Fosta</span>
+              </button>
+              <button id="pfDeleteCur" class="prov-mini-btn danger" type="button" hidden title="Xoá nhà cung cấp này">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span>Xoá</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nhóm 1: Cấu hình Endpoint & API Key -->
+          <div class="prov-sec-block">
+            <div class="prov-grid">
+              <label class="pf-field">
+                <span class="pf-lb">Tên định danh</span>
+                <input id="pfName" type="text" placeholder="vd: fosta, bansos…" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="pf-field">
+                <span class="pf-lb">Base URL <small>(kèm <code>/v1</code> nếu cần)</small></span>
+                <input id="pfBase" type="text" placeholder="https://codex.fosta.app/v1" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="pf-field pf-full">
+                <span class="pf-lb">API Key</span>
+                <div class="pf-key-box">
+                  <input id="pfKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+                  <div class="pf-key-icons">
+                    <button id="pfKeyEye" class="key-ico-btn" type="button" title="Hiện key" aria-label="Hiện hoặc ẩn key">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button id="pfKeyCopy" class="key-ico-btn" type="button" title="Sao chép key" aria-label="Sao chép key">
+                      <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <div class="prov-probe-bar">
+              <button id="pfProbe" class="prov-mini-btn" type="button">
+                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>Kiểm tra &amp; tải danh sách model</span>
+              </button>
+              <span id="pfStatus" class="prov-status"></span>
+            </div>
+          </div>
+
+          <!-- Nhóm 2: Danh sách Model kiểu Cursor Settings → Models -->
+          <div class="prov-models-sec">
+            <div class="prov-models-bar">
+              <div class="prov-models-l">
+                <span class="prov-sec-lb">Models</span>
+                <span id="pfModelCount" class="prov-mod-cnt">0</span>
+              </div>
+              <div class="prov-models-r">
+                <div class="pf-msearch-wrap">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="pfModelSearch" type="text" placeholder="Lọc model…" autocomplete="off" spellcheck="false">
+                </div>
+                <button id="pfToggleAll" class="prov-micro-btn" type="button" hidden>Bật tất cả</button>
+              </div>
+            </div>
+            <div id="pfModels" class="pf-models"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Chân trang cố định chuẩn Cursor / Prompt Workbench -->
+      <div class="modal-foot prov-foot">
+        <span class="prov-foot-tip">Lưu an toàn vào <code>models.json</code> (tự sao lưu <code>.bak</code>) · Khởi động lại tab nếu model mới chưa xuất hiện.</span>
+        <div class="prov-foot-r">
+          <button id="provCancel" class="prov-ghost-btn" type="button">Đóng</button>
+          <button id="pfSave" class="primary" type="button">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Lưu kết nối</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------ hộp thoại phong cách trả lời -->
+  <div id="jbDlg" class="modal" hidden>
+    <div class="modal-card modal-style">
+      <div class="modal-head jb-head">
+        <div class="jb-head-l">
+          <span class="jb-head-ico dom-logo-badge" aria-hidden="true">
+            <img src="build/icon.png" alt="Dominus" draggable="false">
+          </span>
+          <b>Phong cách trả lời</b>
+          <span class="jb-sub" id="jbSub">Nền: Jax</span>
+        </div>
+        <span class="hint jb-head-note" id="jbNote" role="status"></span>
+        <button id="jbClose" type="button" title="Đóng (Esc)">×</button>
+      </div>
+
+      <div id="workStyleBar" hidden>
+        <strong>Workspace</strong>
+        <span id="workStyleState" role="status"></span>
+        <button id="workStyleAuto" type="button" title="Bỏ ghim model hiện tại và tự chọn tệp phù hợp. Giữ các model đã ghim khác.">Tự khớp lại</button>
+        <button id="workStyleOff" type="button">Tắt cho Workspace</button>
+        <select id="workStyleScope" aria-label="Phạm vi áp dụng mẫu trong Workspace">
+          <option value="model">Ghim cho model này</option>
+          <option value="all">Dùng cho mọi model</option>
+        </select>
+      </div>
+      <div id="jbDropVeil" class="jb-drop-veil" hidden>
+        <div class="jb-drop-box">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <b>Thả tệp phong cách (.txt, .md, .prompt) vào đây</b>
+          <span>Dominus sẽ tự lưu tệp và nhận diện ngay model phù hợp để áp dụng</span>
+        </div>
+      </div>
+
+      <div id="jbBody" class="jb-body" data-layout="split">
+        <aside class="jb-rail">
+          <div class="jb-search">
+            <svg class="jb-search-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="jbSearch" placeholder="Tìm mẫu phong cách…">
+          </div>
+          <div id="jbList" class="jb-list"></div>
+          <div class="jb-rail-act">
+            <button id="jbImportBtn" class="jb-new jb-imp-add" type="button" title="Chọn tệp .txt / .md từ máy hoặc kéo-thả thẳng vào cửa sổ này">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span>Nhập tệp</span>
+            </button>
+            <button id="jbNew" class="jb-new" type="button" title="Nhân bản mẫu đang chọn để tạo bản riêng">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Tạo bản mới</span>
+            </button>
+          </div>
+          <div class="jb-railfoot" id="jbDir" hidden></div>
+        </aside>
+
+        <section id="jbFormPane" class="jb-formpane">
+          <div class="jb-basebar">
+            <span class="lb">Mẫu nền</span><span class="f" id="jbBaseName">Jax</span>
+            <span class="m" id="jbBaseMeta"></span>
+          </div>
+          <div id="jbFields"></div>
+        </section>
+
+        <section class="jb-prev">
+          <div class="jb-prevhead">
+            <div class="jb-prev-id">
+              <svg class="jb-file-ico" viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+              <span class="t" id="jbCodeTitle">Xem trước Prompt</span>
+            </div>
+            <div class="jb-prev-tools">
+              <div class="jb-find-wrap">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="jbCodeFind" type="text" placeholder="Tìm trong prompt…" autocomplete="off" spellcheck="false">
+                <span id="jbFindCnt" class="jb-find-cnt" hidden></span>
+              </div>
+              <button id="jbExpand" class="jb-mini" type="button" title="Mở rộng trình xem Prompt toàn màn hình">
+                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 3 6 6"/><path d="M21 3h-6v6"/><path d="m9 21-6-6"/><path d="M3 21h6v-6"/></svg>
+                <span>Mở rộng</span>
+              </button>
+              <button id="jbOld" class="jb-mini" type="button" title="Bật / tắt chế độ so sánh Diff với bản gốc">So sánh Diff</button>
+              <button id="jbCopy" class="jb-mini" type="button" title="Sao chép toàn bộ nội dung Prompt">
+                <svg viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Chép</span>
+              </button>
+            </div>
+          </div>
+          <div id="jbImportBar" class="jb-import-bar" hidden>
+            <div class="jb-imp-l">
+              <span class="jb-imp-pill" id="jbDetectPill">✦ Nhận diện: Mọi model</span>
+              <span id="jbDetectDesc">Bấm Áp dụng để kích hoạt ngay trên phiên hiện tại.</span>
+            </div>
+            <div class="jb-imp-r">
+              <label id="jbAutoSwitchWrap" class="jb-autosw" hidden>
+                <input id="jbAutoSwitch" type="checkbox" checked>
+                <span>Tự chuyển sang model này</span>
+              </label>
+              <button id="jbImportOpen" class="jb-imp-btn" type="button" title="Mở thư mục chứa các tệp phong cách">
+                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                <span>Thư mục</span>
+              </button>
+            </div>
+          </div>
+          <div class="jb-subbar">
+            <div class="jb-legend" id="jbLegend">
+              <span><i class="lg-on"></i>đã chỉnh</span>
+              <span><i class="lg-add"></i>thêm mới</span>
+              <span><i class="lg-off"></i>giữ nguyên</span>
+            </div>
+            <span class="st" id="jbStat">—</span>
+          </div>
+          <div class="jb-prevbody"><div id="jbPrompt" class="jb-code"></div></div>
+          <div class="jb-report" id="jbReport"></div>
+        </section>
+      </div>
+
+      <div class="modal-foot jb-foot">
+        <div class="jb-foot-l">
+          <button id="jbFolder" class="ghost" type="button">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <span>Thư mục</span>
+          </button>
+          <button id="jbReset" class="ghost" type="button">Đặt lại</button>
+          <button id="jbDelete" class="ghost danger" type="button">Xoá</button>
+          <span id="jbStatus" class="prov-status"></span>
+        </div>
+        <div class="jb-foot-r">
+          <button id="jbSaveAs" type="button">Lưu bản mới…</button>
+          <button id="jbSave" type="button">Lưu</button>
+          <button id="jbSend" class="primary" type="button">
+            <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            <span>Gửi vào phiên</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------ hộp thoại cấu hình Multi-agent -->
+  <div id="maCfgDlg" class="modal" hidden>
+    <div class="modal-card modal-ma">
+      <div class="modal-head ma-cfg-head">
+        <div class="ma-cfg-head-l">
+          <span class="ma-cfg-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+          </span>
+          <b>Cấu hình Multi-agent</b>
+          <span class="ma-sub-pill" id="maCfgSub"></span>
+        </div>
+        <button id="maCfgClose" type="button" title="Đóng (Esc)">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="ma-note">
+          <svg class="ma-note-ico" viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>Đúng <b>1 Leader</b>, <b>ít nhất 1 Worker</b>, đúng <b>1 Tester</b>. Model chọn từ danh sách đã cấu hình trong Dominus. Cấu hình chỉ lưu model/role/thinking — <b>không lưu khoá API</b>.</span>
+        </div>
+        <div class="th-sec">Đội hình Agent</div>
+        <div class="ma-cols-head" aria-hidden="true">
+          <span class="c-role">Vai trò</span>
+          <span class="c-name">Tên hiển thị</span>
+          <span class="c-model">Model thực thi</span>
+          <span class="c-think">Mức suy nghĩ</span>
+          <span class="c-act"></span>
+        </div>
+        <div id="maAgentsEdit" class="ma-agent-edit"></div>
+        <div class="ma-add-bar">
+          <button id="maAddAgent" class="prov-btn" type="button">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Thêm Worker</span>
+          </button>
+          <button id="maAddLeader" class="prov-btn" type="button">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Thêm Leader phụ</span>
+          </button>
+          <span id="maCatalogNote" class="tip"></span>
+        </div>
+
+        <div class="th-sec">Giới hạn thực thi (vượt trần sẽ từ chối, không tự hạ)</div>
+        <div id="maLimits" class="ma-limits"></div>
+
+        <div class="th-sec">Mẫu prompt &amp; báo cáo</div>
+        <details class="ma-tpl">
+          <summary>
+            <span class="pf-sum-l">
+              <svg class="pf-chev" viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              <span>Leader · báo cáo Worker · báo cáo Tester · checklist nghiệm thu</span>
+            </span>
+            <span class="pf-sum-hint">4 mẫu tuỳ biến</span>
+          </summary>
+          <div class="ma-tpl-body">
+            <label>Prompt nền của Leader<textarea id="maTplLeader" rows="5"></textarea></label>
+            <label>Mẫu báo cáo Worker<textarea id="maTplWorker" rows="8"></textarea></label>
+            <label>Mẫu báo cáo Tester<textarea id="maTplTester" rows="8"></textarea></label>
+            <label>Checklist nghiệm thu mặc định<textarea id="maTplAccept" rows="5"></textarea></label>
+            <div class="ma-tpl-foot">
+              <span class="tip">Khôi phục toàn bộ 4 mẫu prompt về chuẩn hệ thống ban đầu.</span>
+              <button id="maTplReset" class="prov-btn" type="button">
+                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Khôi phục mẫu mặc định</span>
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <div class="ma-callout">
+          <span class="ma-callout-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <div class="ma-callout-body">
+            <b>Phạm vi vận hành trong thư mục dự án</b>
+            <span>Quy tắc <i>“Tester chỉ đọc · Worker bám đúng phạm vi”</i> được áp dụng qua hướng dẫn hệ thống của phiên. Toàn bộ Agent vận hành trực tiếp trên thư mục của tab hiện tại theo toàn quyền cục bộ của Dominus.</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot ma-cfg-foot">
+        <span id="maCfgStatus" class="prov-status"></span>
+        <button id="maCfgSave" class="primary" type="button">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------ hộp xác nhận chạy tool (tab API) -->
+  <div id="approveDlg" class="modal modal-ask" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><b>Agent muốn chạy công cụ</b></div>
+      <div class="modal-body">
+        <div class="prov-form">
+          <div id="approveTool" class="approve-tool"></div>
+          <pre id="approveInput" class="approve-input"></pre>
+          <div class="prov-note">Chỉ đồng ý khi bạn hiểu lệnh này sẽ làm gì — nó chạy ngay trên máy bạn.</div>
+        </div>
+        <div class="prov-actions">
+          <button id="approveYes" class="primary" type="button">Cho phép</button>
+          <button id="approveAlways" type="button">Luôn cho phép tool này</button>
+          <button id="approveNo" type="button">Từ chối</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------ hộp thoại hỏi một dòng -->
+  <div id="askDlg" class="modal modal-ask" hidden>
+    <div class="modal-card ask-card">
+      <div class="modal-head ask-head">
+        <div class="ask-head-l">
+          <span class="ask-head-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <b id="askTitle">Nhập</b>
+        </div>
+        <button id="askClose" type="button" title="Đóng (Esc)">×</button>
+      </div>
+      <div class="modal-body ask-body">
+        <label class="ask-field" for="askInput">
+          <span id="askLabel">Giá trị</span>
+          <input id="askInput" class="ask-input" type="text" autocomplete="off" spellcheck="false" placeholder="Nhập nội dung…">
+        </label>
+      </div>
+      <div class="modal-foot ask-foot">
+        <button id="askCancel" class="ask-btn ghost" type="button">Huỷ</button>
+        <button id="askOk" class="ask-btn primary" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------ hộp thoại giao diện, hình nền & AI UI Studio -->
+  <div id="themeDlg" class="modal" hidden>
+    <div class="modal-card modal-theme">
+      <div class="modal-head th-head">
+        <div class="th-head-l">
+          <span class="th-head-ico dom-logo-badge" aria-hidden="true">
+            <img src="build/icon.png" alt="Dominus" draggable="false">
+          </span>
+          <div>
+            <b>Giao diện &amp; AI UI Studio</b>
+            <div class="th-head-sub">Tự biến đổi không gian làm việc · Xem trước an toàn · Đồng bộ Sáng/Tối</div>
+          </div>
+        </div>
+        <button id="themeClose" type="button" title="Đóng (Esc)">×</button>
+      </div>
+
+      <div id="thModalTabs" class="th-modal-tabs" role="tablist">
+        <button type="button" class="th-mtab on" data-th-tab="general" role="tab">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span>Giao diện &amp; Tự thích ứng</span>
+        </button>
+        <button type="button" class="th-mtab" data-th-tab="studio" role="tab">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span>AI Biến đổi Giao diện</span>
+          <span class="th-mtab-pill">Live</span>
+        </button>
+      </div>
+
+      <div class="modal-body th-body">
+        <!-- TAB 1: Giao diện, Tự thích ứng, Hình nền & Số dư -->
+        <div id="thPaneGeneral" class="th-pane">
+          <!-- Thanh biến đổi nhanh 1 dòng bằng ngôn ngữ tự nhiên -->
+          <div class="th-quick-ai">
+            <div class="th-qai-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            </div>
+            <input id="thQuickStudioInput" type="text" placeholder="Ra lệnh đổi giao diện… vd: xanh ngọc kính mờ gọn gàng, hoặc nền sáng Apple" autocomplete="off" spellcheck="false">
+            <button id="thQuickStudioRun" class="th-btn primary" type="button">Biến đổi</button>
+            <button id="thQuickSuggest" class="th-btn" type="button" title="AI tự phân tích giờ hiện tại, kích thước màn hình &amp; FPS để đề xuất giao diện tối ưu">Đề xuất</button>
+          </div>
+
+          <div class="th-sec">Chủ đề không gian làm việc</div>
+          <div id="thThemes" class="th-themes"></div>
+
+          <div class="th-sec">Tự thích ứng thông minh &amp; Hiệu ứng đồng bộ</div>
+          <div class="th-card th-adapt-card">
+            <div class="th-adapt-bar">
+              <div class="th-adapt-stat">
+                <span class="th-adapt-dot" aria-hidden="true"></span>
+                <span id="thAdaptLive">60 FPS · Bố cục Rộng · VIP 60fps</span>
+              </div>
+              <button id="thHealBtn" class="th-btn" type="button" title="Tự căn lại vạch chia, đồ thị và đồng bộ hiệu ứng Sáng/Tối">
+                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>Tự tối ưu ngay</span>
+              </button>
+            </div>
+
+            <div class="th-divider"></div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Hiệu ứng</span>
+              <div id="thMotionSeg" class="th-seg" role="radiogroup" aria-label="Mức hiệu ứng chuyển động">
+                <button type="button" data-motion="auto" class="on">Tự động</button>
+                <button type="button" data-motion="vivid">VIP Ngân Hà</button>
+                <button type="button" data-motion="balanced">Mượt nhẹ</button>
+                <button type="button" data-motion="reduced">Tĩnh</button>
+              </div>
+            </div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Sắc độ màu</span>
+              <div id="thVibrancySeg" class="th-seg" role="radiogroup" aria-label="Sắc độ Sáng Tối">
+                <button type="button" data-vibrancy="normal" class="on">Chuẩn</button>
+                <button type="button" data-vibrancy="vivid">Rực rỡ</button>
+                <button type="button" data-vibrancy="calm">Tối giản</button>
+              </div>
+            </div>
+
+            <label class="th-switch-row" for="thAutoMorphToggle">
+              <div class="th-sw-info">
+                <b>Tự biến hình Workspace theo ngữ cảnh</b>
+                <span>Tự động nổi dải hoạt động khi sửa mã &amp; spotlight nhánh Agent đang chạy</span>
+              </div>
+              <span class="th-switch">
+                <input id="thAutoMorphToggle" type="checkbox" checked>
+                <span class="th-switch-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="th-sec">Hình nền khung hội thoại</div>
+          <div class="th-card">
+            <div class="th-bg-top">
+              <div id="thBgPreview" class="th-bg-thumb">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              </div>
+              <div class="th-bg-info">
+                <div id="thBgName" class="th-bg-name">Chưa đặt hình nền</div>
+                <div class="th-bg-desc">Hỗ trợ PNG, JPG, WEBP. Tự đồng bộ trên cả Chat và Multi-Agent.</div>
+                <div class="th-bg-btns">
+                  <button id="thBgPick" class="th-btn primary" type="button">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    <span>Chọn ảnh…</span>
+                  </button>
+                  <button id="thBgClear" class="th-btn ghost" type="button">Bỏ ảnh</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="th-divider"></div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Bố cục ảnh</span>
+              <div id="thBgFitSeg" class="th-seg" role="radiogroup" aria-label="Bố cục ảnh nền">
+                <button type="button" data-fit="cover" class="on">Phủ kín</button>
+                <button type="button" data-fit="contain">Vừa khung</button>
+                <button type="button" data-fit="repeat">Lặp lại</button>
+              </div>
+              <select id="thBgFit" hidden aria-hidden="true">
+                <option value="cover">phủ kín</option>
+                <option value="contain">vừa khung</option>
+                <option value="repeat">lặp lại</option>
+              </select>
+            </div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Độ làm mờ</span>
+              <input id="thBgBlur" class="th-range" type="range" min="0" max="24" step="1">
+              <span id="thBgBlurVal" class="th-val">0px</span>
+            </div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Lớp phủ tối</span>
+              <input id="thBgDim" class="th-range" type="range" min="0" max="90" step="5">
+              <span id="thBgDimVal" class="th-val">45%</span>
+            </div>
+          </div>
+
+          <div class="th-sec">Tần suất cập nhật số dư</div>
+          <div class="th-card">
+            <div class="th-ctrl-row th-wallet-row">
+              <div class="th-seg th-quick">
+                <button data-sec="0" type="button">Tắt</button>
+                <button data-sec="30" type="button">30s</button>
+                <button data-sec="60" type="button">1 phút</button>
+                <button data-sec="300" type="button">5 phút</button>
+              </div>
+              <div class="th-num-wrap" title="Tuỳ chỉnh số giây (0 = tắt)">
+                <input id="thRefresh" type="number" min="0" max="3600" step="5">
+                <span>giây</span>
+              </div>
+              <button id="thRefreshNow" class="th-btn" type="button">
+                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                <span>Làm mới</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: AI UI Studio — Tự biến đổi giao diện an toàn (Preview → Apply → Rollback) -->
+        <div id="thPaneStudio" class="th-pane" hidden>
+          <div class="th-studio-hero">
+            <div class="th-studio-label">
+              <b>Biến đổi giao diện bằng câu lệnh tự nhiên</b>
+              <span>Gõ điều bạn muốn (hoặc gõ <code>/ui …</code> ngay trong khung Chat) — xem trước trực tiếp, hoàn tác 1 bấm.</span>
+            </div>
+            <div class="th-studio-cmd">
+              <input id="thAiPrompt" type="text" placeholder="Ví dụ: Nền tối xanh ngọc kính mờ, bo góc sắc cạnh, chữ thoáng dễ đọc…" autocomplete="off" spellcheck="false">
+              <button id="thAiRun" class="th-btn primary" type="button">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>Xem trước</span>
+              </button>
+              <button id="thAiSuggest" class="th-btn" type="button">AI Đề xuất</button>
+            </div>
+          </div>
+
+          <div class="th-sec">Phong cách định hình sẵn (1 bấm xem trước)</div>
+          <div id="thMoodGrid" class="th-mood-grid"></div>
+
+          <div class="th-sec">Tinh chỉnh hệ thiết kế đồng bộ Sáng &amp; Tối</div>
+          <div class="th-card">
+            <div class="th-sub-lb">Bảng màu nhấn</div>
+            <div id="thAccentRow" class="th-accent-row"></div>
+
+            <div class="th-divider"></div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Bo góc</span>
+              <div id="thRadiusSeg" class="th-seg">
+                <button type="button" data-radius="sharp">Sắc cạnh</button>
+                <button type="button" data-radius="balanced" class="on">Cân bằng</button>
+                <button type="button" data-radius="soft">Bo mềm</button>
+              </div>
+            </div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Chất liệu</span>
+              <div id="thSurfaceSeg" class="th-seg">
+                <button type="button" data-surface="obsidian" class="on">Studio đặc</button>
+                <button type="button" data-surface="glass">Kính mờ</button>
+                <button type="button" data-surface="contrast">Viền sắc nét</button>
+              </div>
+            </div>
+
+            <div class="th-ctrl-row">
+              <span class="th-lb">Cỡ chữ</span>
+              <div id="thScaleSeg" class="th-seg">
+                <button type="button" data-scale="compact">Gọn</button>
+                <button type="button" data-scale="normal" class="on">Chuẩn</button>
+                <button type="button" data-scale="relaxed">Thoáng</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="th-sec th-sec-row">
+            <span>Mẫu riêng đã lưu</span>
+            <button id="thSavePresetBtn" class="th-link-btn" type="button">+ Lưu cấu hình hiện tại</button>
+          </div>
+          <div id="thSavedPresets" class="th-saved-list"></div>
+
+          <div class="th-sec th-sec-row">
+            <span>Lịch sử biến đổi &amp; Hoàn tác an toàn</span>
+            <div class="th-sec-acts">
+              <button id="thUndoBtn" class="th-link-btn" type="button">↺ Hoàn tác gần nhất</button>
+              <button id="thResetDesignBtn" class="th-link-btn muted" type="button">Về mặc định</button>
+            </div>
+          </div>
+          <div id="thHistoryList" class="th-hist-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hộp thoại xác nhận hiện đại thay thế hoàn toàn window.confirm thô của hệ điều hành -->
+  <div id="confirmDlg" class="modal modal-cfm-backdrop" hidden>
+    <div id="confirmCard" class="modal-card modal-confirm" data-tone="aurora">
+      <div class="cfm-glow" aria-hidden="true"></div>
+      <div class="cfm-head">
+        <div id="confirmIcon" class="cfm-ico" aria-hidden="true"></div>
+        <div class="cfm-titles">
+          <b id="confirmTitle">Xác nhận thao tác</b>
+          <div id="confirmSub" class="cfm-sub" hidden></div>
+        </div>
+        <button id="confirmClose" class="cfm-x" type="button" title="Đóng (Esc)">×</button>
+      </div>
+      <div class="cfm-body">
+        <div id="confirmMsg" class="cfm-msg"></div>
+        <div id="confirmRich" class="cfm-rich" hidden></div>
+        <label id="confirmCheckWrap" class="cfm-check" hidden>
+          <input id="confirmCheck" type="checkbox">
+          <span id="confirmCheckLabel"></span>
+        </label>
+      </div>
+      <div class="cfm-foot">
+        <button id="confirmCancel" class="cfm-btn ghost" type="button">Huỷ</button>
+        <button id="confirmOk" class="cfm-btn primary" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox xem ảnh đính kèm kích thước đầy đủ -->
+  <div id="imgPreviewModal" class="modal img-lightbox" hidden>
+    <button id="imgPreviewClose" class="img-lightbox-close" type="button" title="Đóng (Esc)">×</button>
+    <img id="imgPreviewTarget" class="img-lightbox-img" alt="Xem trước ảnh đính kèm">
+  </div>
+
+  <!-- Thanh Xem trước trực tiếp an toàn (Live Preview Bar) của AI UI Studio -->
+  <div id="uiPreviewBar" class="ui-preview-bar" role="status" hidden>
+    <div class="upb-l">
+      <span class="upb-ico dom-logo-badge" aria-hidden="true">
+        <img src="build/icon.png" alt="Dominus" draggable="false">
+      </span>
+      <div class="upb-info">
+        <b id="uiPrevTitle">Đang xem trước giao diện mới</b>
+        <div id="uiPrevTags" class="upb-tags"></div>
+      </div>
+    </div>
+    <div class="upb-acts">
+      <button id="uiPrevOpenStudio" class="upb-btn ghost" type="button" title="Mở lại AI UI Studio để tinh chỉnh thêm">Tinh chỉnh</button>
+      <button id="uiPrevSave" class="upb-btn ghost" type="button" title="Lưu cấu hình này thành mẫu riêng">Lưu mẫu</button>
+      <button id="uiPrevUndo" class="upb-btn ghost" type="button" title="Hoàn tác về giao diện cũ ngay lập tức">↺ Hoàn tác</button>
+      <button id="uiPrevApply" class="upb-btn primary" type="button">✓ Áp dụng &amp; Lưu</button>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="ui-core.js"></script>
+  <script src="ui-changes.js"></script>
+  <script src="ui-genui.js"></script>
+  <script src="ui-tabs.js"></script>
+  <script src="ui-models.js"></script>
+  <script src="ui-multiagent.js"></script>
+  <script src="ui-mindmap.js"></script>
+  <script src="ui-graph.js"></script>
+  <script src="ui-theme.js"></script>
+  <script src="ui-morph.js"></script>
+  <script src="ui-style.js"></script>
+  <script src="ui-app.js"></script>
+  <script src="ui-ma-dist/ma-bundle.js"></script>
+</body>
+</html>

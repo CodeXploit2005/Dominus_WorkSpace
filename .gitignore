@@ -1,0 +1,23 @@
+node_modules/
+dist/
+ui-ma-dist/
+vendor/
+build/accounts/
+.env*
+*.log
+*.db*
+*.sqlite*
+*.dat
+*.jsonl
+*.pem
+*.key
+*.pfx
+*.tsbuildinfo
+models.json
+settings.json
+dominus-desktop.json
+sessions/
+.dominus-preview-*/
+jailbreak/*
+!jailbreak/Jax.txt
+!jailbreak/Hầu Gái Nghe Lời.txt

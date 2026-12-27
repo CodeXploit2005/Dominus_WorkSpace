@@ -1,0 +1,282 @@
+/* ---------------------------------------------------------------- dịu (xám xanh) */
+html[data-theme="dim"] {
+  --bg: #141920;
+  --surface-0: #10151b;
+  --surface-1: #171d26;
+  --surface-2: #1d2530;
+  --surface-3: #232d3a;
+  --surface-4: #2b3746;
+
+  --border: #2a3441;
+  --border-soft: #212a35;
+  --border-strong: #374556;
+
+  --text: #d5dde7;
+  --text-strong: #eef3f9;
+  --text-body: #bfcad8;
+  --muted: #95a3b4;
+  --muted-2: #8695a7;
+  --dim: #8190a3;
+  --dim-2: #5c6a7a;
+  --dim-3: #4a5665;
+
+  --accent: #93b4e2;
+  --accent2: #5e81bd;
+  --accent-2: #5e81bd;
+  --accent-soft: #5e81bd30;
+  --accent-bg: #233248;
+  --accent-text: #d6e6fa;
+  --accent-border: #445f89;
+  --accent-border-hover: #2a394e;
+  --accent-dim: #7f94b5;
+
+  --ok: #6ee7b7;
+  --ok-soft: #6ee7b721;
+  --ok-bg: #172d23;
+  --warn: #fcd34d;
+  --warn-soft: #fcd34d21;
+  --warn-bg: #2c2416;
+  --err: #fca5a5;
+  --err-soft: #fca5a521;
+  --err-bg: #321d1d;
+  --info: #7dd3fc;
+  --info-soft: #7dd3fc21;
+  --info-bg: #172933;
+  --info-border: #33576b;
+}
+
+.sw-light { background: linear-gradient(135deg, #f5f7fb 60%, #5046ce 60%); }
+#themeToggle .moon, html[data-theme="light"] #themeToggle .sun { display: none; }
+html[data-theme="light"] #themeToggle .moon { display: inline; }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --ink-rgb: 22, 36, 68;
+  --bg: #f6f8fc;
+  --surface-0: #e7ecf5; --surface-1: #eef2f9; --surface-2: #ffffff;
+  --surface-3: #e1e8f3; --surface-4: #d0daea;
+  --border: #c8d3e5; --border-soft: #d7e0ef; --border-strong: #9fb0ca;
+  --text: #1e293b; --text-strong: #0f172a; --text-body: #2c3a4f;
+  --muted: #475569; --muted-2: #526077; --dim: #5b6980; --dim-2: #64748b; --dim-3: #8492a6;
+  --accent: #4338ca; --accent2: #3730a3; --accent-2: #3730a3;
+  --accent-soft: #4338ca22; --accent-bg: #e6e9ff; --accent-text: #2e268f;
+  --accent-border: #9da8f8; --accent-border-hover: #7f8df0; --accent-dim: #4c4ea6;
+  --ok: #047857; --ok-soft: #05966920; --ok-bg: #e6f9f1;
+  --warn: #b45309; --warn-soft: #d9770620; --warn-bg: #fef5e2;
+  --err: #be123c; --err-soft: #e11d4820; --err-bg: #feeaeb;
+  --info: #0369a1; --info-soft: #0284c720; --info-bg: #e8f5fe; --info-border: #7cc9f5;
+}
+
+html[data-theme="light"] :is(.ge-cta:not(.secondary), .modal-foot button.primary, .promo-foot button.primary) {
+  background: linear-gradient(180deg, #2d3452 0%, #191f34 100%);
+  color: #ffffff;
+  border-color: #14192b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(15, 23, 42, 0.22);
+}
+html[data-theme="light"] :is(.ge-cta:not(.secondary), .modal-foot button.primary, .promo-foot button.primary):hover {
+  background: linear-gradient(180deg, #374066 0%, #222944 100%);
+}
+
+/* ============================================================================
+   HỆ THỐNG BIẾN ĐỔI THIẾT KẾ ĐỒNG BỘ (6 Bảng màu × Sáng/Tối · Bo góc · Chất liệu · Cỡ chữ)
+   ============================================================================ */
+
+/* --- 1. Ngọc Lục Bảo (Emerald Deep) --- */
+html[data-accent="emerald"] {
+  --accent: #34d399;
+  --accent2: #10b981;
+  --accent-2: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.2);
+  --accent-bg: #102a22;
+  --accent-text: #d1fae5;
+  --accent-border: #1e6b54;
+  --accent-border-hover: #154e3d;
+  --accent-dim: #6ee7b7;
+}
+html[data-theme="light"][data-accent="emerald"] {
+  --accent: #047857;
+  --accent2: #059669;
+  --accent-2: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.16);
+  --accent-bg: #e6f9f1;
+  --accent-text: #064e3b;
+  --accent-border: #6ee7b7;
+  --accent-border-hover: #34d399;
+  --accent-dim: #047857;
+}
+
+/* --- 2. Đại Dương (Ocean Sapphire) --- */
+html[data-accent="ocean"] {
+  --accent: #38bdf8;
+  --accent2: #0284c7;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(14, 165, 233, 0.2);
+  --accent-bg: #0e2438;
+  --accent-text: #e0f2fe;
+  --accent-border: #1e5a85;
+  --accent-border-hover: #174569;
+  --accent-dim: #7dd3fc;
+}
+html[data-theme="light"][data-accent="ocean"] {
+  --accent: #0369a1;
+  --accent2: #0284c7;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.16);
+  --accent-bg: #e6f4fe;
+  --accent-text: #0c4a6e;
+  --accent-border: #7dd3fc;
+  --accent-border-hover: #38bdf8;
+  --accent-dim: #0369a1;
+}
+
+/* --- 3. Hổ Phách (Amber Focus) --- */
+html[data-accent="amber"] {
+  --accent: #fbbf24;
+  --accent2: #d97706;
+  --accent-2: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.2);
+  --accent-bg: #2b2110;
+  --accent-text: #fef3c7;
+  --accent-border: #78531b;
+  --accent-border-hover: #5c3e12;
+  --accent-dim: #fcd34d;
+}
+html[data-theme="light"][data-accent="amber"] {
+  --accent: #b45309;
+  --accent2: #d97706;
+  --accent-2: #d97706;
+  --accent-soft: rgba(217, 119, 6, 0.16);
+  --accent-bg: #fef6e4;
+  --accent-text: #78350f;
+  --accent-border: #fcd34d;
+  --accent-border-hover: #f59e0b;
+  --accent-dim: #b45309;
+}
+
+/* --- 4. Hồng Ngọc (Cyber Rose) --- */
+html[data-accent="rose"] {
+  --accent: #f472b6;
+  --accent2: #db2777;
+  --accent-2: #db2777;
+  --accent-soft: rgba(236, 72, 153, 0.22);
+  --accent-bg: #2f1224;
+  --accent-text: #fce7f3;
+  --accent-border: #832257;
+  --accent-border-hover: #631841;
+  --accent-dim: #f9a8d4;
+}
+html[data-theme="light"][data-accent="rose"] {
+  --accent: #be185d;
+  --accent2: #db2777;
+  --accent-2: #db2777;
+  --accent-soft: rgba(219, 39, 119, 0.16);
+  --accent-bg: #fdecf4;
+  --accent-text: #831843;
+  --accent-border: #f9a8d4;
+  --accent-border-hover: #f472b6;
+  --accent-dim: #be185d;
+}
+
+/* --- 5. Tối Giản Đơn Sắc (Linear Monochrome) --- */
+html[data-accent="mono"] {
+  --accent: #cbd5e1;
+  --accent2: #64748b;
+  --accent-2: #64748b;
+  --accent-soft: rgba(148, 163, 184, 0.2);
+  --accent-bg: #1e222b;
+  --accent-text: #f1f5f9;
+  --accent-border: #475569;
+  --accent-border-hover: #334155;
+  --accent-dim: #94a3b8;
+}
+html[data-theme="light"][data-accent="mono"] {
+  --accent: #1e293b;
+  --accent2: #334155;
+  --accent-2: #334155;
+  --accent-soft: rgba(30, 41, 59, 0.13);
+  --accent-bg: #eef2f7;
+  --accent-text: #0f172a;
+  --accent-border: #94a3b8;
+  --accent-border-hover: #64748b;
+  --accent-dim: #334155;
+}
+
+/* --- Đồng bộ nút nhấn & thẻ chính theo bảng màu đang chọn --- */
+html[data-accent]:not([data-accent="aurora"]) .th-btn.primary,
+html[data-accent]:not([data-accent="aurora"]) .gui-btn.primary,
+html[data-accent]:not([data-accent="aurora"]) .upb-btn.primary,
+html[data-accent]:not([data-accent="aurora"]) .send-btn.ready {
+  background: var(--accent2);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+html[data-accent]:not([data-accent="aurora"]) input[type="checkbox"]:checked {
+  background-color: var(--accent2);
+  border-color: var(--accent);
+}
+html[data-accent]:not([data-accent="aurora"]) .th-theme.on,
+html[data-accent]:not([data-accent="aurora"]) .th-mood-card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+html[data-accent]:not([data-accent="aurora"]) .th-ck {
+  background: var(--accent2);
+}
+
+/* --- Hình học Bo góc (Sharp · Balanced · Soft) --- */
+html[data-radius="sharp"] .composer-card,
+html[data-radius="sharp"] .modal-card,
+html[data-radius="sharp"] .gui-card,
+html[data-radius="sharp"] .hero-card,
+html[data-radius="sharp"] .th-card {
+  border-radius: 7px !important;
+}
+html[data-radius="sharp"] .tab,
+html[data-radius="sharp"] .crumb,
+html[data-radius="sharp"] .chip,
+html[data-radius="sharp"] .tb,
+html[data-radius="sharp"] .th-btn,
+html[data-radius="sharp"] .gui-btn {
+  border-radius: 5px !important;
+}
+html[data-radius="soft"] .composer-card,
+html[data-radius="soft"] .modal-card,
+html[data-radius="soft"] .gui-card,
+html[data-radius="soft"] .hero-card,
+html[data-radius="soft"] .th-card {
+  border-radius: 20px !important;
+}
+html[data-radius="soft"] .tab,
+html[data-radius="soft"] .crumb,
+html[data-radius="soft"] .chip,
+html[data-radius="soft"] .tb,
+html[data-radius="soft"] .th-btn,
+html[data-radius="soft"] .gui-btn {
+  border-radius: 12px !important;
+}
+
+/* --- Chất liệu bề mặt (Glass · Contrast) --- */
+html[data-surface="glass"] .modal-card,
+html[data-surface="glass"] .composer-card,
+html[data-surface="glass"] .gui-card,
+html[data-surface="glass"] .side,
+html[data-surface="glass"] .morph-strip {
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+html[data-surface="contrast"] .composer-card,
+html[data-surface="contrast"] .hero-card,
+html[data-surface="contrast"] .gui-card,
+html[data-surface="contrast"] .th-card,
+html[data-surface="contrast"] .chip,
+html[data-surface="contrast"] .crumb {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+/* --- Cỡ chữ & Độ thoáng đọc (Compact · Relaxed) --- */
+html[data-scale="compact"] .chat { font-size: 13px; }
+html[data-scale="compact"] .msg { padding: 8px 0; }
+html[data-scale="relaxed"] .chat { font-size: 15px; line-height: 1.72; }
+html[data-scale="relaxed"] .msg { padding: 14px 0; }
+html[data-scale="relaxed"] .composer-card textarea { font-size: 14.5px; }

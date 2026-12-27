@@ -1,0 +1,175 @@
+{
+  "name": "dominus",
+  "version": "2.7.8",
+  "private": true,
+  "description": "Dominus — AI Coding & Multi-Agent Workspace",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:ui": "vite build",
+    "prestart": "node scripts/embed-jailbreak.js && npm run build:ui",
+    "embed-jailbreak": "node scripts/embed-jailbreak.js",
+    "check-jailbreak": "node scripts/embed-jailbreak.js --check",
+    "test-jailbreak": "node scripts/test-jailbreak-fallback.js",
+    "predist": "node scripts/embed-jailbreak.js && npm run build:ui && node scripts/check-pack-files.js && node scripts/vendor-python.js --check",
+    "vendor": "node scripts/vendor-python.js",
+    "vendor:check": "node scripts/vendor-python.js --check",
+    "predist:portable": "node scripts/embed-jailbreak.js && npm run build:ui && node scripts/check-pack-files.js",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "check-pack": "node scripts/check-pack-files.js"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@xyflow/react": "^12.12.1",
+    "autoprefixer": "^10.7.1",
+    "clsx": "^2.1.1",
+    "electron": "^45.3.0",
+    "electron-builder": "^26.0.12",
+    "lucide-react": "^0.469.0",
+    "motion": "^11.18.2",
+    "postcss": "^8.5.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.6.2",
+    "tailwindcss": "^3.4.19",
+    "vite": "^6.4.6",
+    "zustand": "^5.1.0"
+  },
+  "build": {
+    "appId": "com.particle.freepi",
+    "productName": "Dominus",
+    "copyright": "Particle AI",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "settings.js",
+      "cli.js",
+      "tabs.js",
+      "models.js",
+      "model-caps.js",
+      "freepi-api.js",
+      "freepi-catalog.js",
+      "themes.css",
+      "ui-theme.js",
+      "session-log.js",
+      "freepi-stats.js",
+      "ma-protocol.js",
+      "ma-turn.js",
+      "ma-runner.js",
+      "ma-orchestrator.js",
+      "ma-manager.js",
+      "ma-results.js",
+      "license.js",
+      "jailbreak.js",
+      "jailbreak-style.js",
+      "jailbreak-canon.js",
+      "jailbreak-fallback.js",
+      "jailbreak/**/*",
+      "ui-core.js",
+      "ui-genui.js",
+      "ui-tabs.js",
+      "ui-models.js",
+      "ui-multiagent.js",
+      "ui-mindmap.js",
+      "ui-graph.js",
+      "ui-morph.js",
+      "ui-style.js",
+      "ui-app.js",
+      "ui-ma-dist/ma-bundle.js",
+      "ui-ma-dist/ma-bundle.css",
+      "index.html",
+      "style.css",
+      "build/icon.ico",
+      "build/logo-d-v2.ico",
+      "build/icon.png",
+      "package.json",
+      "agent/llm.js",
+      "agent/loop.js",
+      "agent/prompt.js",
+      "agent/tools/index.js",
+      "agent/tools/fs.js",
+      "agent/tools/shell.js",
+      "agent/tools/todo.js",
+      "!node_modules/.bin/**",
+      "!**/*.map",
+      "agent/agent-tab.js",
+      "agent/workspace-changes.js",
+      "agent/workspace-delivery.js",
+      "agent/workspace-context.js",
+      "agent/workspace-compat.js",
+      "agent/next-project.js",
+      "agent/workspace-build.js",
+      "agent/workspace-browser.js",
+      "ui-changes.js",
+      "agent/compact.js",
+      "agent/endpoints.js",
+      "agent/model-info.js",
+      "agent/session-store.js",
+      "model-guard.js",
+      "agent/model-guard.js",
+      "agent/home.js",
+      "agent/skills-seed.js",
+      "agent/tools/web.js",
+      "agent/graph.js",
+      "agent/tools/graph.js",
+      "skills/ponytail/SKILL.md",
+      "skills/ui-ux-promax/SKILL.md"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/@lydell/**"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/python",
+        "to": "python"
+      },
+      {
+        "from": "vendor/pydeps",
+        "to": "pydeps"
+      }
+    ],
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-${arch}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dominus",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "diff": "^8.0.4",
+    "sax": "^1.6.1",
+    "typescript": "^5.9.3"
+  }
+}

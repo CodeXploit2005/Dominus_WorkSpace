@@ -1,0 +1,1125 @@
+@import '@xyflow/react/dist/style.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+#maReactRoot {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#maReactRoot[data-mode='graph'] {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.fp-tw-scope *,
+.fp-tw-scope *::before,
+.fp-tw-scope *::after {
+  box-sizing: border-box;
+}
+
+/* Thanh cuộn thanh mảnh chuẩn macOS cho Multi-Agent Workspace & Custom Dropdown */
+#maReactRoot .ma-scroll::-webkit-scrollbar,
+#fpCustomSelectRoot .fp-select-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+#maReactRoot .ma-scroll::-webkit-scrollbar-button,
+#fpCustomSelectRoot .fp-select-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+#maReactRoot .ma-scroll::-webkit-scrollbar-track,
+#fpCustomSelectRoot .fp-select-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+#maReactRoot .ma-scroll::-webkit-scrollbar-thumb,
+#fpCustomSelectRoot .fp-select-scroll::-webkit-scrollbar-thumb {
+  background: rgba(var(--ink-rgb), 0.14);
+  border-radius: 999px;
+}
+#maReactRoot .ma-scroll::-webkit-scrollbar-thumb:hover,
+#fpCustomSelectRoot .fp-select-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--ink-rgb), 0.25);
+}
+
+/* Tinh chỉnh React Flow hoà quyện nền Obsidian */
+#maReactRoot .react-flow__pane {
+  cursor: grab;
+}
+#maReactRoot .react-flow__pane:active {
+  cursor: grabbing;
+}
+#maReactRoot .react-flow__node {
+  cursor: pointer;
+}
+
+/* Tương thích hoàn hảo cho Custom Select khi bật giao diện Sáng (Light Theme) */
+html[data-theme="light"] #fpCustomSelectRoot > div {
+  background: rgba(255, 255, 255, 0.98) !important;
+  color: #1e293b !important;
+  border-color: rgba(24, 42, 80, 0.14) !important;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(24, 42, 80, 0.04) !important;
+}
+html[data-theme="light"] #fpCustomSelectRoot input {
+  color: #0f172a !important;
+}
+html[data-theme="light"] #fpCustomSelectRoot button {
+  color: #334155 !important;
+}
+html[data-theme="light"] #fpCustomSelectRoot button:hover {
+  background: rgba(79, 70, 229, 0.07) !important;
+  color: #1e1b4b !important;
+}
+html[data-theme="light"] #fpCustomSelectRoot .sticky {
+  background: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Định dạng Markdown trong Leader Stream & Báo cáo Worker */
+#maReactRoot .ma-md-prose p {
+  margin: 0.35em 0;
+}
+#maReactRoot .ma-md-prose p:first-child {
+  margin-top: 0;
+}
+#maReactRoot .ma-md-prose p:last-child {
+  margin-bottom: 0;
+}
+#maReactRoot .ma-md-prose code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 0.88em;
+  background: rgba(var(--ink-rgb), 0.07);
+  border: 1px solid rgba(var(--ink-rgb), 0.1);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--text);
+}
+#maReactRoot .ma-md-prose pre {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 11.5px;
+  background: var(--surface-0);
+  border: 1px solid rgba(var(--ink-rgb), 0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 0.5em 0;
+}
+#maReactRoot .ma-md-prose ul,
+#maReactRoot .ma-md-prose ol {
+  margin: 0.35em 0;
+  padding-left: 1.3em;
+}
+
+/* Hiển thị tiêu điểm Cầu vồng Gemini / Aurora chuyển động liên tục cho khung giao nhiệm vụ Multi-Agent */
+#maReactGoalInput:focus { outline: none; box-shadow: none; }
+
+#maReactRoot .ma-aurora-composer {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  border-radius: 16px;
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(light-dark(#ffffff, #10121a), light-dark(#ffffff, #10121a)) padding-box,
+    conic-gradient(
+      from var(--fp-aurora-angle),
+      #38bdf8, #6366f1, #a855f7, #ec4899, #f97316, #facc15, #10b981, #06b6d4, #38bdf8
+    ) border-box !important;
+  animation: fpAuroraSpin 6s linear infinite;
+  box-shadow: 0 10px 28px light-dark(rgba(15, 23, 42, 0.07), rgba(0, 0, 0, 0.46));
+}
+/* Quầng sáng cache tĩnh 100% trên GPU VRAM để triệt tiêu lag 60fps trên cả nền Sáng & Tối */
+#maReactRoot .ma-aurora-composer::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 18px;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7, #ec4899, #f97316, #10b981);
+  filter: blur(11px);
+  opacity: 0.24;
+  transition: opacity 0.2s ease;
+}
+html[data-theme="light"] #maReactRoot .ma-aurora-composer {
+  border-width: 1.8px !important;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    conic-gradient(
+      from var(--fp-aurora-angle),
+      #0284c7, #4338ca, #7c3aed, #db2777, #ea580c, #059669, #0284c7
+    ) border-box !important;
+  box-shadow: 0 10px 26px rgba(30, 41, 59, 0.085);
+}
+html[data-theme="light"] #maReactRoot .ma-aurora-composer::before {
+  background: linear-gradient(90deg, #0284c7, #4338ca, #7c3aed, #db2777, #ea580c, #059669);
+  opacity: 0.26;
+  filter: blur(10px);
+}
+#maReactRoot .ma-aurora-composer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  z-index: -1;
+  pointer-events: none;
+  background: light-dark(#ffffff, #10121a);
+}
+#maReactRoot .ma-aurora-composer:focus-within {
+  animation-duration: 3.2s;
+  box-shadow: 0 14px 34px light-dark(rgba(67, 56, 202, 0.14), rgba(0, 0, 0, 0.58));
+}
+#maReactRoot .ma-aurora-composer:focus-within::before {
+  opacity: 0.42;
+}
+html[data-theme="light"] #maReactRoot .ma-aurora-composer:focus-within::before {
+  opacity: 0.4;
+}
+
+/* Nút Chạy ↵ & ▶ Chạy đồng bộ tông Slate-Indigo sang trọng, cân bằng Sáng & Tối */
+#maReactRoot .ma-aurora-run-btn {
+  background: linear-gradient(180deg, #524ce0 0%, #3e37b8 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(165, 180, 252, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 12px rgba(67, 56, 202, 0.34);
+  transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+#maReactRoot .ma-aurora-run-btn:hover {
+  background: linear-gradient(180deg, #5c56ec 0%, #4740c7 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 5px 16px rgba(67, 56, 202, 0.46);
+}
+html[data-theme="light"] #maReactRoot .ma-aurora-run-btn {
+  background: linear-gradient(180deg, #2d3452 0%, #191f34 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #14192b !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(15, 23, 42, 0.22);
+}
+html[data-theme="light"] #maReactRoot .ma-aurora-run-btn:hover {
+  background: linear-gradient(180deg, #374066 0%, #222944 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(15, 23, 42, 0.3);
+}
+
+/* Hiệu ứng viền sáng động cho thẻ Agent đang hoạt động */
+#maReactRoot .ma-agent-working {
+  position: relative;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(light-dark(#f8faff, #141722), light-dark(#f8faff, #141722)) padding-box,
+    conic-gradient(
+      from var(--fp-aurora-angle),
+      rgba(56, 189, 248, 0.75),
+      rgba(129, 140, 248, 0.8),
+      rgba(236, 72, 153, 0.75),
+      rgba(52, 211, 153, 0.75),
+      rgba(56, 189, 248, 0.75)
+    ) border-box !important;
+  animation: fpAuroraSpin 4s linear infinite;
+  box-shadow: 0 4px 18px light-dark(rgba(99, 102, 241, 0.12), rgba(139, 92, 246, 0.18));
+}
+
+/* --- Hiệu ứng Dải Ngân Hà / Galaxy Aurora chuyển sắc liên tục cho MindMap (Sáng & Tối đều VIP) --- */
+@keyframes maWireFlowIdle {
+  from { stroke-dashoffset: 44; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes maWireFlowActive {
+  from { stroke-dashoffset: 28; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes maNodeSonar {
+  0%   { transform: scale(0.9); opacity: 0.85; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+
+#maReactRoot .ma-wire-stream-idle {
+  stroke-dasharray: 5 17;
+  animation: maWireFlowIdle 2.1s linear infinite;
+}
+#maReactRoot .ma-wire-stream-active {
+  stroke-dasharray: 9 5;
+  animation: maWireFlowActive 0.68s linear infinite;
+}
+
+/* Nền tinh vân Dải Ngân Hà cho khung MindMap (Dark sâu vũ trụ · Light ngọc trai lăng kính) */
+#maReactRoot .ma-mindmap-canvas {
+  background-color: #07080e;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 24% 32%, rgba(56, 189, 248, 0.09), transparent 70%),
+    radial-gradient(ellipse 62% 54% at 76% 68%, rgba(168, 85, 247, 0.1), transparent 70%),
+    radial-gradient(ellipse 46% 42% at 54% 20%, rgba(236, 72, 153, 0.055), transparent 68%);
+}
+html[data-theme="light"] #maReactRoot .ma-mindmap-canvas {
+  background-color: #f3f6fc;
+  background-image:
+    radial-gradient(ellipse 66% 58% at 22% 30%, rgba(2, 132, 199, 0.085), transparent 68%),
+    radial-gradient(ellipse 64% 56% at 78% 72%, rgba(124, 58, 237, 0.085), transparent 68%),
+    radial-gradient(ellipse 48% 42% at 54% 18%, rgba(219, 39, 119, 0.055), transparent 65%);
+}
+
+/* Icon vai trò chuẩn tương phản cả Sáng & Tối */
+#maReactRoot .ma-ri-leader { color: light-dark(#4338ca, #a5b4fc); }
+#maReactRoot .ma-ri-worker { color: light-dark(#0284c7, #38bdf8); }
+#maReactRoot .ma-ri-tester { color: light-dark(#059669, #34d399); }
+
+/* Thẻ Agent trên MindMap với viền Galaxy Aurora xoay liên tục đồng bộ khung nhập Ảnh 2 */
+#maReactRoot .ma-mind-node {
+  position: relative;
+  isolation: isolate;
+}
+#maReactRoot .ma-mind-node::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  z-index: -2;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--fp-aurora-angle),
+    #38bdf8, #6366f1, #a855f7, #ec4899, #f59e0b, #10b981, #38bdf8
+  );
+  filter: blur(12px);
+  opacity: 0.24;
+  animation: fpAuroraSpin 5.4s linear infinite;
+  transition: opacity 0.22s ease, filter 0.22s ease;
+}
+#maReactRoot .ma-mind-node::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: light-dark(#ffffff, #10131e);
+}
+
+#maReactRoot .ma-node-galaxy {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(light-dark(#ffffff, #10131e), light-dark(#ffffff, #10131e)) padding-box,
+    conic-gradient(
+      from var(--fp-aurora-angle),
+      #38bdf8, #6366f1, #a855f7, #ec4899, #f59e0b, #10b981, #38bdf8
+    ) border-box !important;
+  animation: fpAuroraSpin 5.4s linear infinite;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+#maReactRoot .ma-node-galaxy:hover::before {
+  opacity: 0.46;
+  filter: blur(15px);
+}
+#maReactRoot .ma-node-aurora {
+  border: 1.8px solid transparent !important;
+  background:
+    linear-gradient(light-dark(#ffffff, #121524), light-dark(#ffffff, #121524)) padding-box,
+    conic-gradient(
+      from var(--fp-aurora-angle),
+      #38bdf8, #6366f1, #c084fc, #f472b6, #f59e0b, #34d399, #38bdf8
+    ) border-box !important;
+  animation: fpAuroraSpin 2.8s linear infinite;
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.34);
+}
+#maReactRoot .ma-node-aurora::before {
+  opacity: 0.56;
+  filter: blur(16px);
+  animation-duration: 2.8s;
+}
+#maReactRoot .ma-node-selected::before {
+  opacity: 0.52;
+  filter: blur(15px);
+}
+
+/* Light Mode VIP Pro: bảng màu đá quý đậm sắc + nổi khối sắc nét, KHÔNG BAO GIỜ mờ nhạt */
+html[data-theme="light"] #maReactRoot .ma-node-galaxy,
+html[data-theme="light"] #maReactRoot .ma-node-aurora {
+  border-width: 1.85px !important;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    conic-gradient(
+      from var(--fp-aurora-angle),
+      #0284c7, #4338ca, #7c3aed, #db2777, #ea580c, #059669, #0284c7
+    ) border-box !important;
+  box-shadow: 0 10px 28px rgba(30, 41, 59, 0.12), 0 2px 6px rgba(67, 56, 202, 0.08);
+}
+html[data-theme="light"] #maReactRoot .ma-mind-node::before {
+  background: conic-gradient(
+    from var(--fp-aurora-angle),
+    #0284c7, #4338ca, #7c3aed, #db2777, #ea580c, #059669, #0284c7
+  );
+  opacity: 0.28;
+  filter: blur(11px);
+}
+html[data-theme="light"] #maReactRoot .ma-node-galaxy:hover::before,
+html[data-theme="light"] #maReactRoot .ma-node-aurora::before {
+  opacity: 0.44;
+  filter: blur(13px);
+}
+
+/* Chữ & chi tiết bên trong thẻ Node sắc nét tuyệt đối cả Sáng lẫn Tối */
+#maReactRoot .ma-node-code { color: light-dark(#0f172a, #f8fafc); }
+#maReactRoot .ma-node-caption { color: light-dark(#1e293b, #cbd5e1); }
+#maReactRoot .group:hover .ma-node-caption { color: light-dark(#0f172a, #ffffff); }
+#maReactRoot .ma-node-title { color: light-dark(#0f172a, #f8fafc); }
+#maReactRoot .ma-node-meta { color: light-dark(#475569, #94a3b8); }
+#maReactRoot .ma-node-role-txt { color: light-dark(#64748b, #94a3b8); }
+#maReactRoot .ma-node-status { color: light-dark(#1e293b, #e2e8f0); }
+#maReactRoot .ma-node-foot { border-top: 1px solid light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.08)); }
+#maReactRoot .ma-node-term-btn { color: light-dark(#64748b, #94a3b8); }
+#maReactRoot .ma-node-term-btn:hover {
+  color: light-dark(#0f172a, #ffffff);
+  background: light-dark(rgba(15, 23, 42, 0.07), rgba(255, 255, 255, 0.09));
+}
+
+/* Cổng kết nối (Handle) lăng kính Ngân Hà phát sáng đẹp cả Dark & Light */
+#maReactRoot .ma-galaxy-handle {
+  z-index: 6 !important;
+  border-radius: 9999px !important;
+  border-style: solid !important;
+  background: conic-gradient(
+    from var(--fp-aurora-angle),
+    #38bdf8, #6366f1, #c084fc, #ec4899, #34d399, #38bdf8
+  ) !important;
+  animation: fpAuroraSpin 4s linear infinite;
+}
+#maReactRoot .ma-galaxy-handle-sm {
+  width: 9px !important;
+  height: 9px !important;
+  border-width: 1.5px !important;
+  border-color: light-dark(#ffffff, #090b12) !important;
+  box-shadow: 0 0 9px light-dark(rgba(67, 56, 202, 0.55), rgba(129, 140, 248, 0.9));
+}
+#maReactRoot .ma-galaxy-handle-lg {
+  width: 11px !important;
+  height: 11px !important;
+  border-width: 2px !important;
+  border-color: light-dark(#ffffff, #090b12) !important;
+  box-shadow: 0 0 11px light-dark(rgba(67, 56, 202, 0.6), rgba(168, 85, 247, 0.9));
+}
+html[data-theme="light"] #maReactRoot .ma-galaxy-handle {
+  background: conic-gradient(
+    from var(--fp-aurora-angle),
+    #0284c7, #4338ca, #7c3aed, #db2777, #059669, #0284c7
+  ) !important;
+}
+
+#maReactRoot .ma-sonar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  animation: maNodeSonar 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* --- Tăng chiều sâu phân lớp & độ sắc nét cho Light Mode để nổi bật tương đương Dark Mode --- */
+html[data-theme="light"] #maReactRoot .bg-ma-bg {
+  background-color: #f1f4f9 !important;
+}
+html[data-theme="light"] #maReactRoot .bg-ma-s1 {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] #maReactRoot .bg-ma-s0 {
+  background-color: #f8fafd !important;
+}
+/* Tuyệt đối giữ khe kéo cột trong suốt trên Light Mode (xoá bỏ vạch xám #cfd9ea thô cũ) */
+html[data-theme="light"] #maReactRoot .ma-resize-gap-v,
+html[data-theme="light"] #maReactRoot .ma-resize-gap-h {
+  background-color: transparent !important;
+}
+html[data-theme="light"] #maReactRoot [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+html[data-theme="light"] #maReactRoot [class*="bg-white/[0.03]"],
+html[data-theme="light"] #maReactRoot [class*="bg-white/[0.04]"] {
+  background-color: rgba(248, 250, 253, 0.92) !important;
+}
+html[data-theme="light"] #maReactRoot [class*="bg-white/[0.06]"],
+html[data-theme="light"] #maReactRoot [class*="bg-white/[0.07]"],
+html[data-theme="light"] #maReactRoot [class*="bg-white/[0.09]"] {
+  background-color: #f1f5f9 !important;
+}
+html[data-theme="light"] #maReactRoot .react-flow__node .bg-ma-s2,
+html[data-theme="light"] #maReactRoot .react-flow__node .bg-ma-s1 {
+  background-color: #ffffff !important;
+  border-color: rgba(67, 56, 202, 0.34) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09) !important;
+}
+#maReactRoot .pi-results {
+  background: linear-gradient(155deg, rgba(16,185,129,.08), transparent 48%), var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: 0 5px 16px #10182808;
+  padding: 16px;
+  border-radius: 16px;
+  color: var(--text);
+  font-size: 12px;
+}
+#maReactRoot .pi-results button, #maReactRoot .pi-success, #maReactRoot .pi-folder {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:7px 11px; border-radius:8px; font:inherit; font-weight:550;
+  color:inherit; background:var(--surface-1); border:1px solid var(--border); cursor:pointer;
+}
+#maReactRoot .pi-results button:hover { background:var(--surface-3); }
+#maReactRoot .pi-results .pi-preview { background:#047857; color:#fff; border-color:transparent; }
+#maReactRoot .pi-results .pi-preview:hover { background:#065f46; }
+#maReactRoot .pi-success, #maReactRoot .pi-folder {
+  color:light-dark(#066346,#6ee7b7); background:#10b9811c; border:0; cursor:default;
+  padding:5px 9px; font-size:11px; border-radius:20px;
+}
+#maReactRoot .pi-folder { padding:10px; border-radius:11px; }
+#maReactRoot .pi-entry { display:flex; align-items:center; gap:10px; border-top:1px solid var(--border-soft); padding:5px 0; }
+#maReactRoot .pi-entry button { border:0; background:transparent; color:var(--text-body); }
+#maReactRoot .pi-report > section { margin-top:16px; }
+#maReactRoot #maNewProject { accent-color:#059669; }
+
+/* --- Nút Dừng vuông bo góc chuẩn Pro IDE trong Multi-Agent (tĩnh 100%, bỏ hoàn toàn cục tròn trắng & vòng xoay cũ) --- */
+@keyframes maTraceSweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+#maReactRoot .ma-ide-stop-btn {
+  background: linear-gradient(180deg, #1d2133 0%, #121521 100%) !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 4px 12px rgba(0, 0, 0, 0.42);
+  animation: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease, background 0.15s ease;
+}
+#maReactRoot .ma-ide-stop-btn .ma-stop-key {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 5.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(251, 113, 133, 0.24) 0%, rgba(225, 29, 72, 0.18) 100%);
+  border: 1px solid rgba(251, 113, 133, 0.46);
+  color: #fda4af;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.2);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+html[data-theme="light"] #maReactRoot .ma-ide-stop-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #f3f6fc 100%) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 3px 10px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] #maReactRoot .ma-ide-stop-btn .ma-stop-key {
+  background: rgba(225, 29, 72, 0.11);
+  border-color: rgba(225, 29, 72, 0.34);
+  color: #e11d48;
+  box-shadow: none;
+}
+#maReactRoot .ma-ide-stop-btn:hover {
+  transform: translateY(-0.5px);
+  border-color: rgba(251, 113, 133, 0.52) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 6px 16px rgba(0, 0, 0, 0.5),
+    0 0 14px rgba(244, 63, 94, 0.18);
+}
+#maReactRoot .ma-ide-stop-btn:hover .ma-stop-key {
+  background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+  border-color: #fda4af;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+}
+html[data-theme="light"] #maReactRoot .ma-ide-stop-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #fff1f3 100%) !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+  color: #0f172a !important;
+  box-shadow: 0 5px 14px rgba(225, 29, 72, 0.12);
+}
+html[data-theme="light"] #maReactRoot .ma-ide-stop-btn:hover .ma-stop-key {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  border-color: #e11d48;
+  color: #ffffff;
+}
+#maReactRoot .ma-ide-stop-btn:active {
+  transform: scale(0.96);
+}
+
+/* --- Hệ thống nhận diện vai trò Leader / Worker / Tester sắc nét (Sáng & Tối) --- */
+#maReactRoot .ma-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 6.5px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+#maReactRoot .ma-role-pill-leader {
+  color: light-dark(#3730a3, #c7d2fe);
+  background: light-dark(rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.16));
+  border-color: light-dark(rgba(79, 70, 229, 0.24), rgba(129, 140, 248, 0.3));
+}
+#maReactRoot .ma-role-pill-worker {
+  color: light-dark(#0369a1, #7dd3fc);
+  background: light-dark(rgba(2, 132, 199, 0.1), rgba(14, 165, 233, 0.14));
+  border-color: light-dark(rgba(2, 132, 199, 0.24), rgba(56, 189, 248, 0.28));
+}
+#maReactRoot .ma-role-pill-tester {
+  color: light-dark(#047857, #6ee7b7);
+  background: light-dark(rgba(5, 150, 105, 0.1), rgba(16, 185, 129, 0.14));
+  border-color: light-dark(rgba(5, 150, 105, 0.24), rgba(52, 211, 153, 0.28));
+}
+#maReactRoot .ma-role-pill-system {
+  color: light-dark(#475569, #a1a1aa);
+  background: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.06));
+  border-color: light-dark(rgba(15, 23, 42, 0.11), rgba(255, 255, 255, 0.1));
+}
+
+/* Thẻ Agent kiến trúc với thanh định danh trái rõ vai trò */
+#maReactRoot .ma-role-card {
+  position: relative;
+  overflow: hidden;
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.024));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.1), rgba(255, 255, 255, 0.075));
+  box-shadow: 0 1px 4px light-dark(rgba(15, 23, 42, 0.045), rgba(0, 0, 0, 0.2));
+}
+#maReactRoot .ma-role-card:hover {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.045));
+  border-color: light-dark(rgba(15, 23, 42, 0.18), rgba(255, 255, 255, 0.14));
+}
+#maReactRoot .ma-role-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2.5px;
+  border-radius: 0 3px 3px 0;
+}
+#maReactRoot .ma-role-card-leader::before { background: linear-gradient(180deg, #818cf8, #6366f1); }
+#maReactRoot .ma-role-card-worker::before { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+#maReactRoot .ma-role-card-tester::before { background: linear-gradient(180deg, #34d399, #059669); }
+
+/* Thẻ thực thi trực tiếp (Live Trace Card) trên Dòng sự kiện */
+#maReactRoot .ma-trace-live {
+  position: relative;
+  overflow: hidden;
+  background: light-dark(#ffffff, rgba(19, 23, 34, 0.92));
+  border: 1px solid light-dark(rgba(79, 70, 229, 0.24), rgba(129, 140, 248, 0.28));
+  box-shadow: 0 4px 16px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.3));
+}
+#maReactRoot .ma-trace-live::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, #34d399, transparent);
+  animation: maTraceSweep 1.8s ease-in-out infinite;
+}
+
+/* Chấm nút trên trục thời gian dọc */
+#maReactRoot .ma-trace-dot-leader { background: #818cf8; box-shadow: 0 0 0 3px light-dark(rgba(79, 70, 229, 0.16), rgba(129, 140, 248, 0.2)); }
+#maReactRoot .ma-trace-dot-worker { background: #38bdf8; box-shadow: 0 0 0 3px light-dark(rgba(2, 132, 199, 0.16), rgba(56, 189, 248, 0.2)); }
+#maReactRoot .ma-trace-dot-tester { background: #34d399; box-shadow: 0 0 0 3px light-dark(rgba(5, 150, 105, 0.16), rgba(52, 211, 153, 0.2)); }
+#maReactRoot .ma-trace-dot-system { background: light-dark(#94a3b8, #71717a); box-shadow: 0 0 0 3px light-dark(rgba(148, 163, 184, 0.2), rgba(113, 113, 122, 0.22)); }
+#maReactRoot .ma-trace-dot-error  { background: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22); }
+
+/* --- Đồng bộ hệ thống Tự Thích Ứng (Motion / Vibrancy / AI Mood) trên toàn Multi-Agent & MindMap --- */
+html[data-ui-mood="working"] #maReactRoot .ma-node-galaxy,
+html[data-ui-mood="working"] #maReactRoot .ma-mind-node::before,
+html[data-ui-mood="working"] #maReactRoot .ma-aurora-composer,
+html[data-ui-mood="working"] #maReactRoot .ma-aurora-composer::before {
+  animation-duration: 2.8s;
+}
+html[data-motion="balanced"] #maReactRoot .ma-mind-node::before,
+html[data-motion="balanced"] #maReactRoot .ma-aurora-composer::before {
+  filter: blur(7px);
+  opacity: 0.18;
+}
+html[data-motion="reduced"] #maReactRoot .ma-node-galaxy,
+html[data-motion="reduced"] #maReactRoot .ma-node-aurora,
+html[data-motion="reduced"] #maReactRoot .ma-mind-node::before,
+html[data-motion="reduced"] #maReactRoot .ma-aurora-composer,
+html[data-motion="reduced"] #maReactRoot .ma-aurora-composer::before,
+html[data-motion="reduced"] #maReactRoot .ma-galaxy-handle,
+html[data-motion="reduced"] #maReactRoot .ma-wire-stream-idle,
+html[data-motion="reduced"] #maReactRoot .ma-wire-stream-active {
+  animation: none !important;
+}
+html[data-vibrancy="vivid"] #maReactRoot .ma-mind-node::before { opacity: 0.44; filter: blur(14px); }
+html[data-vibrancy="vivid"] #maReactRoot .ma-aurora-composer::before { opacity: 0.56; }
+html[data-vibrancy="calm"] #maReactRoot .ma-mind-node::before { opacity: 0.1; filter: blur(8px); }
+html[data-vibrancy="calm"] #maReactRoot .ma-aurora-composer::before { opacity: 0.14; }
+
+/* --- Công tắc & Thanh tiến độ Tự biến hình (Auto-Morphing Multi-Agent) đồng bộ Dark & Light --- */
+#maReactRoot .ma-morph-toggle.is-on {
+  background: light-dark(rgba(67, 56, 202, 0.1), rgba(99, 102, 241, 0.16));
+  border-color: light-dark(rgba(67, 56, 202, 0.3), rgba(129, 140, 248, 0.36));
+  color: light-dark(#3730a3, #e0e7ff);
+}
+#maReactRoot .ma-morph-toggle.is-on:hover {
+  background: light-dark(rgba(67, 56, 202, 0.16), rgba(99, 102, 241, 0.24));
+}
+#maReactRoot .ma-morph-toggle.is-off {
+  background: light-dark(#f8fafc, rgba(255, 255, 255, 0.03));
+  border-color: light-dark(rgba(15, 23, 42, 0.12), rgba(255, 255, 255, 0.09));
+  color: light-dark(#64748b, #94a3b8);
+}
+#maReactRoot .ma-morph-toggle.is-off:hover {
+  color: light-dark(#1e293b, #e2e8f0);
+}
+
+#maReactRoot .ma-morph-stage-bar {
+  background: light-dark(#f8fafc, rgba(16, 19, 28, 0.92));
+  border-bottom: 1px solid light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.07));
+}
+#maReactRoot .ma-morph-stage-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 550;
+}
+#maReactRoot .ma-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+#maReactRoot .ma-stage-chip.is-active {
+  color: light-dark(#3730a3, #e0e7ff);
+  background: light-dark(rgba(67, 56, 202, 0.11), rgba(99, 102, 241, 0.2));
+  border-color: light-dark(rgba(67, 56, 202, 0.28), rgba(129, 140, 248, 0.4));
+}
+#maReactRoot .ma-stage-chip.is-done {
+  color: light-dark(#047857, #6ee7b7);
+  background: light-dark(rgba(5, 150, 105, 0.09), rgba(16, 185, 129, 0.14));
+}
+#maReactRoot .ma-stage-chip.is-wait {
+  color: light-dark(#64748b, #71717a);
+}
+#maReactRoot .ma-stage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#maReactRoot .ma-stage-chip.is-active .ma-stage-dot {
+  box-shadow: 0 0 8px currentColor;
+}
+#maReactRoot .ma-stage-arrow {
+  color: light-dark(#94a3b8, #52525b);
+  font-size: 10.5px;
+}
+
+/* ============================================================================
+   KIẾN TRÚC BENTO IDE 3 CỘT ĐỒNG TRỤC SẮC NÉT (CURSOR AGENT × LINEAR WORKBENCH)
+   — Mọi panel bo 12px sắc gọn, header 38px thẳng hàng ngang, giữ trọn dải Ngân Hà & Aurora
+   ============================================================================ */
+#maReactRoot .ma-workbench-shell {
+  background: light-dark(#f1f4f9, #08090e);
+  color: light-dark(#0f172a, #f4f4f5);
+}
+
+#maReactRoot .ma-topbar {
+  background: light-dark(#ffffff, #0c0e15);
+  border-bottom: 1px solid light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.07));
+}
+
+#maReactRoot .ma-bento-panel {
+  background: light-dark(#ffffff, #0e1017);
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.1), rgba(255, 255, 255, 0.075));
+  box-shadow:
+    0 2px 10px light-dark(rgba(15, 23, 42, 0.045), rgba(0, 0, 0, 0.36)),
+    inset 0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.03));
+}
+
+#maReactRoot .ma-bento-head {
+  background: light-dark(#f8fafd, rgba(255, 255, 255, 0.018));
+  border-bottom: 1px solid light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.065));
+}
+
+#maReactRoot .ma-bento-title {
+  color: light-dark(#0f172a, #f4f4f5);
+}
+
+#maReactRoot .ma-hero-heading {
+  color: light-dark(#0f172a, #f8fafc);
+}
+
+#maReactRoot .ma-count-pill {
+  color: light-dark(#334155, #d4d4d8);
+  background: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.06));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.08));
+}
+
+/* Segmented Switcher chuẩn Linear / Cursor IDE */
+#maReactRoot .ma-seg-track {
+  background: light-dark(#eef2f8, rgba(255, 255, 255, 0.035));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.075));
+}
+#maReactRoot .ma-seg-pill {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.1));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.1), rgba(255, 255, 255, 0.13));
+  box-shadow: 0 1px 3px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.35));
+}
+#maReactRoot .ma-seg-btn-active {
+  color: light-dark(#0f172a, #ffffff) !important;
+}
+#maReactRoot .ma-seg-btn-idle {
+  color: light-dark(#64748b, #a1a1aa) !important;
+}
+#maReactRoot .ma-seg-btn-idle:hover {
+  color: light-dark(#0f172a, #e4e4e7) !important;
+}
+
+/* Nút tiện ích trên TopBar & Header */
+#maReactRoot .ma-top-util,
+#maReactRoot .ma-head-action {
+  background: light-dark(#f8fafc, rgba(255, 255, 255, 0.035));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.1), rgba(255, 255, 255, 0.08));
+  color: light-dark(#334155, #d4d4d8);
+}
+#maReactRoot .ma-top-util:hover:not(:disabled),
+#maReactRoot .ma-head-action:hover:not(:disabled),
+#maReactRoot .ma-top-util.is-active,
+#maReactRoot .ma-head-action.is-active {
+  background: light-dark(#eef2ff, rgba(255, 255, 255, 0.08));
+  border-color: light-dark(rgba(79, 70, 229, 0.28), rgba(255, 255, 255, 0.15));
+  color: light-dark(#1e1b4b, #ffffff);
+}
+
+#maReactRoot .ma-icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: light-dark(#64748b, #a1a1aa);
+}
+#maReactRoot .ma-icon-btn:hover {
+  background: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.07));
+  color: light-dark(#0f172a, #ffffff);
+}
+
+#maReactRoot .ma-comp-tool {
+  background: transparent;
+  border: 1px solid transparent;
+  color: light-dark(#475569, #a1a1aa);
+}
+#maReactRoot .ma-comp-tool:hover:not(:disabled),
+#maReactRoot .ma-comp-tool.is-active {
+  background: light-dark(#f1f5f9, rgba(255, 255, 255, 0.065));
+  border-color: light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.09));
+  color: light-dark(#0f172a, #f4f4f5);
+}
+
+/* Khe kéo giãn cột mảnh tinh tế chuẩn IDE */
+#maReactRoot .ma-resize-pill-v {
+  width: 2px;
+  height: 28px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.15s ease, height 0.15s ease;
+}
+#maReactRoot .ma-resize-gap-v:hover .ma-resize-pill-v {
+  height: 48px;
+  background: rgba(99, 102, 241, 0.65);
+}
+#maReactRoot .ma-resize-pill-h {
+  height: 2px;
+  width: 28px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.15s ease, width 0.15s ease;
+}
+#maReactRoot .ma-resize-gap-h:hover .ma-resize-pill-h {
+  width: 48px;
+  background: rgba(99, 102, 241, 0.65);
+}
+
+/* Ô biểu tượng vai trò vuông bo góc (Jewel IDE Icon Boxes) */
+#maReactRoot .ma-ico-box-leader {
+  color: light-dark(#4338ca, #c4b5fd);
+  background: light-dark(rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.15));
+  border-color: light-dark(rgba(99, 102, 241, 0.24), rgba(167, 139, 250, 0.3));
+}
+#maReactRoot .ma-ico-box-worker {
+  color: light-dark(#0369a1, #7dd3fc);
+  background: light-dark(rgba(2, 132, 199, 0.1), rgba(14, 165, 233, 0.14));
+  border-color: light-dark(rgba(2, 132, 199, 0.24), rgba(56, 189, 248, 0.28));
+}
+#maReactRoot .ma-ico-box-tester {
+  color: light-dark(#047857, #6ee7b7);
+  background: light-dark(rgba(5, 150, 105, 0.1), rgba(16, 185, 129, 0.14));
+  border-color: light-dark(rgba(5, 150, 105, 0.24), rgba(52, 211, 153, 0.28));
+}
+#maReactRoot .ma-ico-box-indigo {
+  color: light-dark(#4f46e5, #a5b4fc);
+  background: light-dark(rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.15));
+  border-color: light-dark(rgba(79, 70, 229, 0.24), rgba(129, 140, 248, 0.3));
+}
+
+#maReactRoot .ma-role-card-selected {
+  background: light-dark(#eef2ff, rgba(99, 102, 241, 0.1)) !important;
+  border-color: light-dark(rgba(79, 70, 229, 0.35), rgba(129, 140, 248, 0.38)) !important;
+}
+
+/* Các khối nội dung con, bước quy trình & thẻ mẫu nhanh */
+#maReactRoot .ma-sub-box,
+#maReactRoot .ma-pipeline-step {
+  background: light-dark(#f8fafd, rgba(255, 255, 255, 0.024));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.085), rgba(255, 255, 255, 0.065));
+}
+
+#maReactRoot .ma-quick-card {
+  background: light-dark(#f8fafd, rgba(255, 255, 255, 0.022));
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.068));
+}
+#maReactRoot .ma-quick-card:hover {
+  background: light-dark(#eef2ff, rgba(99, 102, 241, 0.08));
+  border-color: light-dark(rgba(79, 70, 229, 0.28), rgba(129, 140, 248, 0.32));
+}
+
+#maReactRoot .ma-warn-strip {
+  background: light-dark(#fffbeb, rgba(245, 158, 11, 0.08));
+  border: 1px solid light-dark(rgba(217, 119, 6, 0.28), rgba(245, 158, 11, 0.25));
+  color: light-dark(#92400e, #fde68a);
+}
+
+/* Thẻ chẩn đoán & phục hồi lỗi (503 / Dừng phiên) */
+#maReactRoot .ma-diag-card.is-amber {
+  background: light-dark(#fffbeb, rgba(245, 158, 11, 0.06));
+  border-color: light-dark(rgba(217, 119, 6, 0.3), rgba(245, 158, 11, 0.26));
+}
+#maReactRoot .ma-diag-card.is-rose {
+  background: light-dark(#fff1f2, rgba(244, 63, 94, 0.065));
+  border-color: light-dark(rgba(225, 29, 72, 0.26), rgba(244, 63, 94, 0.26));
+}
+#maReactRoot .ma-diag-card.is-neutral {
+  background: light-dark(#f8fafc, rgba(255, 255, 255, 0.03));
+  border-color: light-dark(rgba(15, 23, 42, 0.11), rgba(255, 255, 255, 0.09));
+}
+
+/* Thẻ công việc (Tasks) & Dòng sự kiện (Timeline) tương phản chuẩn cả Sáng & Tối */
+#maReactRoot .ma-task-card.is-running {
+  background: light-dark(#eef2ff, rgba(99, 102, 241, 0.07));
+  border-color: light-dark(rgba(79, 70, 229, 0.3), rgba(129, 140, 248, 0.34));
+}
+#maReactRoot .ma-task-card.is-done {
+  background: light-dark(#ecfdf5, rgba(16, 185, 129, 0.045));
+  border-color: light-dark(rgba(5, 150, 105, 0.24), rgba(16, 185, 129, 0.22));
+}
+#maReactRoot .ma-task-card.is-failed {
+  background: light-dark(#fff1f2, rgba(244, 63, 94, 0.055));
+  border-color: light-dark(rgba(225, 29, 72, 0.26), rgba(244, 63, 94, 0.26));
+}
+#maReactRoot .ma-task-card.is-queued {
+  background: light-dark(#f8fafd, rgba(255, 255, 255, 0.022));
+  border-color: light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.068));
+}
+
+#maReactRoot .ma-timeline-item.is-normal {
+  background: light-dark(#f8fafd, rgba(255, 255, 255, 0.022));
+  border-color: light-dark(rgba(15, 23, 42, 0.085), rgba(255, 255, 255, 0.065));
+}
+#maReactRoot .ma-timeline-item.is-normal:hover {
+  background: light-dark(#f1f5f9, rgba(255, 255, 255, 0.042));
+  border-color: light-dark(rgba(15, 23, 42, 0.14), rgba(255, 255, 255, 0.12));
+}
+#maReactRoot .ma-timeline-item.is-error {
+  background: light-dark(#fff1f2, rgba(244, 63, 94, 0.07));
+  border-color: light-dark(rgba(225, 29, 72, 0.25), rgba(244, 63, 94, 0.26));
+}
+
+/* Huy hiệu tín hiệu (T1, T2, Lập kế hoạch...) nổi trên dây nối MindMap — Sáng tinh khôi trên Light Mode, Obsidian phát sáng trên Dark Mode */
+#maReactRoot .ma-edge-pill {
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+#maReactRoot .ma-edge-pill-indigo {
+  background: rgba(16, 19, 30, 0.94);
+  color: #e0e7ff;
+  border-color: rgba(129, 140, 248, 0.52);
+  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.32);
+}
+#maReactRoot .ma-edge-pill-rose {
+  background: rgba(16, 19, 30, 0.94);
+  color: #ffe4e6;
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: 0 2px 12px rgba(244, 63, 94, 0.28);
+}
+#maReactRoot .ma-edge-pill-amber {
+  background: rgba(16, 19, 30, 0.94);
+  color: #fef3c7;
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.25);
+}
+#maReactRoot .ma-edge-pill-emerald {
+  background: rgba(16, 19, 30, 0.94);
+  color: #d1fae5;
+  border-color: rgba(16, 185, 129, 0.52);
+  box-shadow: 0 2px 12px rgba(16, 185, 129, 0.25);
+}
+html[data-theme="light"] #maReactRoot .ma-edge-pill-indigo {
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #3730a3 !important;
+  border-color: rgba(79, 70, 229, 0.42) !important;
+  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.8) !important;
+}
+html[data-theme="light"] #maReactRoot .ma-edge-pill-rose {
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #be123c !important;
+  border-color: rgba(225, 29, 72, 0.42) !important;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15) !important;
+}
+html[data-theme="light"] #maReactRoot .ma-edge-pill-amber {
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #b45309 !important;
+  border-color: rgba(217, 119, 6, 0.42) !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15) !important;
+}
+html[data-theme="light"] #maReactRoot .ma-edge-pill-emerald {
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #047857 !important;
+  border-color: rgba(5, 150, 105, 0.42) !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15) !important;
+}
+
+/* Các ngăn chi tiết Task, khối pre, chip lọc vai trò & lớp kéo thả tương thích hoàn hảo trên Light Mode */
+#maReactRoot .ma-task-drawer {
+  background: light-dark(#f8fafd, rgba(0, 0, 0, 0.22));
+}
+#maReactRoot .ma-code-pre {
+  background: light-dark(#f1f5f9, rgba(0, 0, 0, 0.32));
+}
+#maReactRoot .ma-drop-veil {
+  background: light-dark(rgba(255, 255, 255, 0.92), rgba(9, 11, 17, 0.88));
+}
+#maReactRoot .ma-role-filter-chip.is-active {
+  background: light-dark(#eef2ff, rgba(255, 255, 255, 0.08));
+  border-color: light-dark(rgba(79, 70, 229, 0.3), rgba(255, 255, 255, 0.14));
+  color: light-dark(#1e1b4b, #f4f4f5);
+}
+#maReactRoot .ma-role-filter-chip.is-idle {
+  background: transparent;
+  border-color: transparent;
+  color: light-dark(#64748b, #a1a1aa);
+}
+#maReactRoot .ma-role-filter-chip.is-idle:hover {
+  color: light-dark(#0f172a, #e4e4e7);
+}
+
+/* Chuyển đổi màu chữ Tailwind sang sắc độ đậm rõ nét trên nền Sáng */
+html[data-theme="light"] #maReactRoot .text-zinc-100,
+html[data-theme="light"] #maReactRoot .text-zinc-200 {
+  color: #0f172a !important;
+}
+html[data-theme="light"] #maReactRoot .text-zinc-300 {
+  color: #334155 !important;
+}
+html[data-theme="light"] #maReactRoot .text-zinc-400,
+html[data-theme="light"] #maReactRoot .text-zinc-500 {
+  color: #64748b !important;
+}
+html[data-theme="light"] #maReactRoot .text-amber-400,
+html[data-theme="light"] #maReactRoot .text-amber-300 {
+  color: #b45309 !important;
+}
+html[data-theme="light"] #maReactRoot .text-emerald-400,
+html[data-theme="light"] #maReactRoot .text-emerald-300 {
+  color: #047857 !important;
+}
+html[data-theme="light"] #maReactRoot .text-rose-400,
+html[data-theme="light"] #maReactRoot .text-rose-300 {
+  color: #be123c !important;
+}
+html[data-theme="light"] #maReactRoot .text-indigo-400,
+html[data-theme="light"] #maReactRoot .text-indigo-300,
+html[data-theme="light"] #maReactRoot .text-indigo-200 {
+  color: #3730a3 !important;
+}
+html[data-theme="light"] #maReactRoot .text-violet-400,
+html[data-theme="light"] #maReactRoot .text-violet-300,
+html[data-theme="light"] #maReactRoot .text-violet-200 {
+  color: #5b21b6 !important;
+}
+
+/* Khung soạn Aurora bo 13px hài hoà hình học Bento 12px */
+#maReactRoot .ma-aurora-composer {
+  border-radius: 13px;
+}
+#maReactRoot .ma-aurora-composer::before {
+  border-radius: 15px;
+}
+#maReactRoot .ma-aurora-composer::after {
+  border-radius: 11.5px;
+}
+
+/* Thẻ Node gọn trên Sơ đồ kết nối (Compact IDE Node Badges) */
+#maReactRoot .ma-compact-badge {
+  border-width: 1.25px;
+  border-style: solid;
+  backdrop-filter: blur(8px);
+}
+#maReactRoot .ma-cbadge-leader {
+  background: light-dark(#f5f3ff, rgba(22, 19, 42, 0.94));
+  border-color: light-dark(#8b5cf6, rgba(167, 139, 250, 0.55));
+  box-shadow: 0 4px 14px light-dark(rgba(139, 92, 246, 0.16), rgba(139, 92, 246, 0.25));
+}
+#maReactRoot .ma-cbadge-worker {
+  background: light-dark(#f0f9ff, rgba(14, 24, 38, 0.94));
+  border-color: light-dark(#0284c7, rgba(56, 189, 248, 0.52));
+  box-shadow: 0 4px 14px light-dark(rgba(2, 132, 199, 0.14), rgba(56, 189, 248, 0.22));
+}
+#maReactRoot .ma-cbadge-tester {
+  background: light-dark(#ecfdf5, rgba(13, 28, 25, 0.94));
+  border-color: light-dark(#059669, rgba(52, 211, 153, 0.52));
+  box-shadow: 0 4px 14px light-dark(rgba(5, 150, 105, 0.14), rgba(52, 211, 153, 0.22));
+}
+#maReactRoot .ma-cbadge-working {
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.28), 0 4px 18px rgba(56, 189, 248, 0.36) !important;
+}
+
+/* Sóng 5 thanh tím cho Leader đang lập kế hoạch */
+#maReactRoot .ma-eq5 {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 15px;
+}
+#maReactRoot .ma-eq5 i {
+  display: block;
+  width: 2.6px;
+  border-radius: 99px;
+  background: light-dark(#6366f1, #a78bfa);
+  animation: fpEq5 1.05s ease-in-out infinite;
+}
+#maReactRoot .ma-eq5 i:nth-child(1) { height: 6px;  animation-delay: 0s; }
+#maReactRoot .ma-eq5 i:nth-child(2) { height: 11px; animation-delay: 0.14s; }
+#maReactRoot .ma-eq5 i:nth-child(3) { height: 15px; animation-delay: 0.28s; }
+#maReactRoot .ma-eq5 i:nth-child(4) { height: 10px; animation-delay: 0.42s; }
+#maReactRoot .ma-eq5 i:nth-child(5) { height: 6px;  animation-delay: 0.56s; }
+#maReactRoot .ma-think-shimmer {
+  background: linear-gradient(90deg, light-dark(#4f46e5, #c4b5fd) 0%, light-dark(#7c3aed, #e9d5ff) 45%, light-dark(#2563eb, #a5b4fc) 85%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fpThinkShimmer 2.2s linear infinite;
+}
+
+
+
